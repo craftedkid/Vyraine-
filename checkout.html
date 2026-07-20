@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout — Vyraine</title>
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@200;300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/vyraine.css">
+  <link rel="stylesheet" href="/css/polish.css">
+</head>
+
+<body>
+
+<nav class="nav" id="nav" role="navigation" aria-label="Main navigation">
+  <a class="nav__wordmark" href="/index.html">VYRAINE</a>
+  <ul class="nav__links" role="list">
+    <li><a href="/about.html">The House</a></li>
+    <li><a href="/ritual.html">The Ritual</a></li>
+    <li><a href="/index.html#collection">Collections</a></li>
+  </ul>
+  <div class="nav__actions">
+    <a class="nav__cart" href="/cart.html" aria-label="View cart">
+      <span class="nav__cart-label">Bag</span>
+      <span class="nav__cart-badge" aria-label="items in cart"></span>
+    </a>
+    <button class="nav__hamburger" id="navHamburger" type="button" aria-label="Open menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<div class="nav-overlay" id="navOverlay" role="dialog" aria-modal="true" aria-label="Navigation menu">
+  <div class="nav-overlay__top">
+    <a class="nav-overlay__wordmark" href="/index.html" tabindex="-1">VYRAINE</a>
+    <button class="nav-overlay__close" id="navClose" type="button" aria-label="Close menu">✕</button>
+  </div>
+  <ul class="nav-overlay__links" role="list">
+    <li style="--i:0"><a href="/about.html"><span class="nav-overlay__index">01</span>The House</a></li>
+    <li style="--i:1"><a href="/ritual.html"><span class="nav-overlay__index">02</span>The Ritual</a></li>
+    <li style="--i:2"><a href="/index.html#collection"><span class="nav-overlay__index">03</span>Collections</a></li>
+    <li style="--i:3"><a href="/cart.html"><span class="nav-overlay__index">04</span>Cart</a></li>
+  </ul>
+  <div class="nav-overlay__bottom">
+    <p class="nav-overlay__tagline">Imported oils · IFRA-certified · Made in India</p>
+    <a class="nav-overlay__social" href="https://www.instagram.com/vyraine.luxe" data-setting="instagram-href" target="_blank" rel="noopener noreferrer">@vyraine.luxe</a>
+  </div>
+</div>
+
+
+<main class="checkout-page" id="MainContent">
+
+  <h1 class="checkout-page__title" data-split>Checkout</h1>
+  <!-- SHIPPING FORM -->
+  <div class="checkout-form" id="checkoutForm">
+    <!-- Honeypot — invisible to real users, bots that auto-fill every field will populate this -->
+    <div style="position:absolute; left:-9999px; top:-9999px;" aria-hidden="true">
+      <label for="website">Website</label>
+      <input type="text" id="website" name="website" autocomplete="off" tabindex="-1">
+    </div>
+    <div class="form-field">
+      <label class="form-label" for="fullName">Full Name</label>
+      <input class="form-input" id="fullName" type="text" autocomplete="name" maxlength="100" required>
+      <p class="inline-error" id="errName" role="alert"></p>
+    </div>
+    <div class="form-row" style="margin-bottom: 0;">
+      <div class="form-field">
+        <label class="form-label" for="email">Email</label>
+        <input class="form-input" id="email" type="email" autocomplete="email" required>
+        <p class="inline-error" id="errEmail" role="alert"></p>
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="phone">Phone</label>
+        <input class="form-input" id="phone" type="tel" autocomplete="tel" maxlength="15" required>
+        <p class="inline-error" id="errPhone" role="alert"></p>
+      </div>
+    </div>
+    <div class="form-field">
+      <label class="form-label" for="addressLine1">Address</label>
+      <input class="form-input" id="addressLine1" type="text" autocomplete="address-line1" maxlength="200" required placeholder="Flat / Building / Street">
+      <p class="inline-error" id="errAddress" role="alert"></p>
+    </div>
+    <div class="form-field">
+      <label class="form-label" for="addressLine2">Address Line 2 <span style="opacity:0.4">(Optional)</span></label>
+      <input class="form-input" id="addressLine2" type="text" autocomplete="address-line2" maxlength="200" placeholder="Landmark / Area">
+    </div>
+    <div class="form-row" style="margin-bottom: 0;">
+      <div class="form-field">
+        <label class="form-label" for="city">City</label>
+        <input class="form-input" id="city" type="text" autocomplete="address-level2" maxlength="80" required>
+        <p class="inline-error" id="errCity" role="alert"></p>
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="state">State</label>
+        <input class="form-input" id="state" type="text" autocomplete="address-level1" maxlength="60" required>
+        <p class="inline-error" id="errState" role="alert"></p>
+      </div>
+    </div>
+    <div class="form-field" style="max-width: 180px;">
+      <label class="form-label" for="pincode">Pincode</label>
+      <input class="form-input" id="pincode" type="text" autocomplete="postal-code" maxlength="6" pattern="[0-9]{6}" required>
+      <p class="inline-error" id="errPin" role="alert"></p>
+    </div>
+    <!-- Global error (network/payment errors) -->
+    <p class="inline-error" id="errGlobal" role="alert" style="margin-bottom: 16px; font-size: 13px;"></p>
+    <button class="btn btn--solid" id="submitBtn" type="button" style="max-width: 400px; margin-top: 8px;">
+      Complete Your Order →
+    </button>
+    <div class="trust-badges" style="border-top: none; margin-top: 16px; padding-top: 0;">
+      <span class="trust-badges__item">
+        <svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="1.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        Secured by Razorpay · 256-bit SSL
+      </span>
+    </div>
+  </div>
+  <!-- ORDER SIDEBAR -->
+  <aside class="checkout-sidebar" id="checkoutSidebar">
+    <p class="sidebar-title">Your Order</p>
+    <div id="sidebarItems" aria-live="polite"></div>
+    <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid rgba(245,240,232,0.06);">
+      <div class="sidebar-item">
+        <span class="sidebar-item__name" style="color: var(--mid-grey); font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase;">Subtotal</span>
+        <span class="sidebar-item__price" id="sidebarSubtotal"></span>
+      </div>
+      <div class="sidebar-item" id="sidebarDiscountRow" style="display:none">
+        <span class="sidebar-item__name" id="sidebarDiscountLabel" style="color: var(--mid-grey); font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase;">Discount</span>
+        <span class="sidebar-item__price" id="sidebarDiscount" style="color: var(--cold-gold);"></span>
+      </div>
+
+      <div class="sidebar-item">
+        <span class="sidebar-item__name" style="color: var(--mid-grey); font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase;">Shipping</span>
+        <span class="sidebar-item__price" style="color: var(--cold-gold); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;">Complimentary</span>
+      </div>
+
+      <div class="sidebar-item" style="border-bottom: none; padding-top: 20px;">
+        <span class="sidebar-item__name" style="font-size: 14px; letter-spacing: 0.06em; color: var(--ivory);">Total</span>
+        <span class="sidebar-item__price" id="sidebarTotal" style="font-size: 18px; color: var(--cold-gold);"></span>
+      </div>
+
+    </div>
+
+    <p style="font-family: var(--font-body); font-weight: 200; font-size: 11px; letter-spacing: 0.1em; color: var(--mid-grey); margin-top: 20px; line-height: 1.7;">
+      All prices include taxes.<br>
+      Complimentary shipping on every order.
+    </p>
+
+    <div class="trust-badges" style="border-top: 1px solid rgba(245,240,232,0.07); margin-top: 16px;">
+      <span class="trust-badges__item">
+        <svg viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+        IFRA-Certified
+      </span>
+      <span class="trust-badges__item">
+        <svg viewBox="0 0 24 24"><path d="M12 2c-4 4-6 7-6 10a6 6 0 0 0 12 0c0-3-2-6-6-10z"/></svg>
+        Made in India
+      </span>
+    </div>
+  </aside>
+
+</main>
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="/js/supabase-config.js"></script>
+<script src="/js/payment-link.js"></script>
+<script src="/js/nav.js"></script>
+<script src="/js/settings.js"></script>
+<script src="/js/crosssell.js"></script>
+<script src="/js/polish.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ── Redirect if cart is empty ─────────────────────────────────
+  document.addEventListener('DOMContentLoaded', function () {
+    var cart = getCart();
+    if (cart.length === 0) {
+      window.location.href = 'cart.html';
+      return;
+    }
+    renderSidebar(cart);
+  });
+
+  // ── Sidebar ───────────────────────────────────────────────────
+  function renderSidebar(cart) {
+    var items    = '';
+    var subtotal = getCartTotal();
+    var discount = getStoredDiscount();
+    var total    = Math.max(0, subtotal - (discount ? discount.discount_amount : 0));
+
+    cart.forEach(function (item) {
+      items += '<div class="sidebar-item">'
+             + '  <span class="sidebar-item__name">' + escHtml(item.name) + ' × ' + item.quantity + '</span>'
+             + '  <span class="sidebar-item__price">' + formatPrice(item.price * item.quantity) + '</span>'
+             + '</div>';
+    });
+
+    document.getElementById('sidebarItems').innerHTML    = items;
+    document.getElementById('sidebarSubtotal').textContent = formatPrice(subtotal);
+    document.getElementById('sidebarTotal').textContent    = formatPrice(total);
+
+    if (discount && discount.discount_amount > 0) {
+      document.getElementById('sidebarDiscountRow').style.display = 'flex';
+      document.getElementById('sidebarDiscountLabel').textContent  = 'Discount (' + discount.code + ')';
+      document.getElementById('sidebarDiscount').textContent       = '− ' + formatPrice(discount.discount_amount);
+    }
+  }
+
+  function getStoredDiscount() {
+    try {
+      var saved = sessionStorage.getItem('vyraine_discount');
+      return saved ? JSON.parse(saved) : null;
+    } catch (e) { return null; }
+  }
+
+  // ── Validation ────────────────────────────────────────────────
+  function validate() {
+    var ok = true;
+
+    function check(id, errId, test, msg) {
+      var el  = document.getElementById(id);
+      var err = document.getElementById(errId);
+      if (!test(el.value.trim())) {
+        err.textContent = msg;
+        err.classList.add('inline-error--visible');
+        if (ok) { el.focus(); ok = false; }
+      } else {
+        err.textContent = '';
+        err.classList.remove('inline-error--visible');
+      }
+    }
+
+    check('fullName',     'errName',    function (v) { return v.length >= 2; },            'Please enter your full name.');
+    check('email',        'errEmail',   function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }, 'Please enter a valid email address.');
+    check('phone',        'errPhone',   function (v) { return /^[6-9]\d{9}$/.test(v.replace(/\D/g, '')); }, 'Please enter a valid 10-digit mobile number.');
+    check('addressLine1', 'errAddress', function (v) { return v.length >= 5; },            'Please enter your address.');
+    check('city',         'errCity',    function (v) { return v.length >= 2; },            'Please enter your city.');
+    check('state',        'errState',   function (v) { return v.length >= 2; },            'Please enter your state.');
+    check('pincode',      'errPin',     function (v) { return /^\d{6}$/.test(v); },        'Please enter a valid 6-digit pincode.');
+    return ok;
+  }
+  function getFormData() {
+    return {
+      name:         document.getElementById('fullName').value.trim(),
+      email:        document.getElementById('email').value.trim(),
+      phone:        document.getElementById('phone').value.trim().replace(/\D/g, ''),
+      address_line1: document.getElementById('addressLine1').value.trim(),
+      address_line2: document.getElementById('addressLine2').value.trim(),
+      city:         document.getElementById('city').value.trim(),
+      state:        document.getElementById('state').value.trim(),
+      pincode:      document.getElementById('pincode').value.trim(),
+      cart:         getCart(),
+      website:      document.getElementById('website') ? document.getElementById('website').value.trim() : '',
+    };
+  }
+  // ── Submit ────────────────────────────────────────────────────
+  document.getElementById('submitBtn').addEventListener('click', function () {
+    clearGlobalError();
+    if (!validate()) return;
+    // Honeypot — if filled, silently stop (this field is invisible to real users)
+    var honeypot = document.getElementById('website');
+    if (honeypot && honeypot.value.trim() !== '') {
+      return;
+    }
+    var cart     = getCart();
+    var subtotal = getCartTotal();
+    var discount = getStoredDiscount();
+    var formData = getFormData();
+    var total    = Math.max(0, subtotal - (discount ? discount.discount_amount : 0));
+    var btn      = document.getElementById('submitBtn');
+    btn.textContent = 'Placing your order…';
+    btn.disabled    = true;
+    // ── Step 1: find or create the customer record ──────────────
+    // Calls a database function (find_or_create_customer) rather than
+    // querying/writing the customers table directly. An anonymous
+    // checkout visitor cannot safely be granted UPDATE access on that
+    // table (it would let anyone overwrite another customer's saved
+    // name/phone), so this lookup-or-create step runs through a narrow,
+    // purpose-built function instead — see supabase_setup.sql.
+    vyraineDB
+      .rpc('find_or_create_customer', {
+        p_email: formData.email,
+        p_name:  formData.name,
+        p_phone: formData.phone,
+      })
+      .then(function (res) {
+        if (res.error) throw new Error('Could not save your details. Please try again.');
+        return { id: res.data };
+      })
+      .then(function (customer) {
+        // ── Step 2: create the order itself, status = pending ──────
+        return vyraineDB
+          .from('orders')
+          .insert({
+            customer_id:      customer.id,
+            status:           'pending',
+            total:            total,
+            discount_code:    discount ? discount.code : null,
+            discount_amount:  discount ? discount.discount_amount : 0,
+            shipping_address: {
+              name:  formData.name,
+              phone: formData.phone,
+              line1: formData.address_line1,
+              line2: formData.address_line2,
+              city:  formData.city,
+              state: formData.state,
+              pincode: formData.pincode,  
+            },
+          })
+          .select('id')
+          .single();
+      })
+      .then(function (orderResult) {
+        if (orderResult.error) {
+          console.log(orderResult.error);
+            throw new Error(orderResult.error.message);
+        }
+        var orderId = orderResult.data.id;
+        // ── Step 3: save each cart line item ────────────────────
+        var items = cart.map(function (item) {
+          return { order_id: orderId, product_id: item.product_id, quantity: item.quantity, price_at_purchase: item.price };
+        });
+        return vyraineDB.from('order_items').insert(items).then(function (res) {
+          if (res.error) throw new Error('Could not save order items. Please try again.');
+          return orderId;
+        });
+      })
+      .then(function (orderId) {
+        // Record discount usage now that the order has actually been
+        // saved — fire-and-forget; a failure here shouldn't block the
+        // customer's checkout, it just means the usage count under-reports.
+        if (discount && discount.code) {
+          vyraineDB.rpc('increment_discount_usage', { p_code: discount.code }).catch(function () {});
+        }
+        // ── Step 4: remember this order locally, then send the customer to pay ──
+        sessionStorage.setItem('vyraine_last_order', JSON.stringify({
+          order_id: orderId,
+          name:     formData.name,
+          email:    formData.email,
+          cart:     cart,
+          total:    total,
+        }));
+        // PAYMENT_LINK_URL is set in js/payment-link.js — update it there
+        // once you've created your link in the Razorpay dashboard.
+        fetch("/.netlify/functions/create-order", {
+          method: "POST",
+          headers: {
+          "Content-Type": "application/json"
+        },
+          body: JSON.stringify({
+          amount: total * 100
+        })
+        })
+        .then(res => res.json())
+        .then(data => {
+          var options = {
+            key: "rzp_live_TAzRNwQF8UsLuz",
+            amount: data.amount,
+            currency: data.currency,
+            name: "Vyraine",
+            description: "Perfume Purchase",
+            order_id: data.id,
+            prefill: {
+            name: formData.name,
+            email: formData.email,
+            contact: formData.phone
+          },
+          theme: {
+            color: "#C7A86D"
+          },
+          handler: function (response) {
+              fetch("/.netlify/functions/verify-payment", {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    orderId: orderId,
+                    razorpay_order_id: response.razorpay_order_id,
+                    razorpay_payment_id: response.razorpay_payment_id,
+                    razorpay_signature: response.razorpay_signature
+                  })
+              })
+              .then(res => res.json())
+              .then(result => {
+                  if(result.success){
+                    clearCart();
+                    sessionStorage.removeItem('vyraine_discount');
+                    alert("Payment Successful!");
+                    window.location.href =
+                      "order-success.html?order_id=" + orderId;
+                  }else{
+                    alert("Payment Verification Failed");
+                  }
+              });
+          }
+      };
+      var rzp = new Razorpay(options);
+      rzp.open();
+    });
+      })
+      .catch(function (err) {
+        btn.textContent = 'Complete Your Order →';
+        btn.disabled    = false;
+        showGlobalError(err.message || 'Something went wrong. Please try again.');
+      });
+  });
+  // ── Error Helpers ─────────────────────────────────────────────
+  function showGlobalError(msg) {
+    var el = document.getElementById('errGlobal');
+    el.textContent = msg;
+    el.classList.add('inline-error--visible');
+    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  function clearGlobalError() {
+    var el = document.getElementById('errGlobal');
+    el.textContent = '';
+    el.classList.remove('inline-error--visible');
+  }
+  function escHtml(str) {
+    var d = document.createElement('div');
+    d.appendChild(document.createTextNode(String(str)));
+    return d.innerHTML;
+  }
+})();
+</script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</body>
+</html>

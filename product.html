@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- SEO — updated dynamically by JS after product loads -->
+  <title>Vyraine — Luxury Indian Fragrance</title>
+  <meta name="description" content="Luxury Indian fragrance. Imported oils, IFRA-certified, made in India.">
+  <link rel="canonical" id="canonicalTag" href="https://vyraine.com/">
+
+  <meta property="og:title"       id="ogTitle"       content="Vyraine — Luxury Indian Fragrance">
+  <meta property="og:description" id="ogDesc"         content="Luxury Indian fragrance. Imported oils, IFRA-certified, made in India.">
+  <meta property="og:type"                            content="product">
+  <meta property="og:url"         id="ogUrl"          content="https://vyraine.com/">
+  <meta property="og:image"       id="ogImage"        content="https://vyraine.com/images/og-fallback.jpg">
+  <meta property="og:site_name"                       content="Vyraine">
+  <meta name="twitter:card"                           content="summary_large_image">
+  <meta name="twitter:title"      id="twitterTitle"   content="Vyraine">
+  <meta name="twitter:description" id="twitterDesc"   content="Luxury Indian fragrance.">
+  <meta name="twitter:image"      id="twitterImage"   content="https://vyraine.com/images/og-fallback.jpg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@200;300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/vyraine.css">
+  <link rel="stylesheet" href="/css/product.css">
+  <link rel="stylesheet" href="/css/polish.css">
+
+  <!-- Product schema — populated by JS -->
+  <script type="application/ld+json" id="productSchema">{}</script>
+</head>
+
+<body>
+
+<!-- NAV -->
+<nav class="nav" id="nav" role="navigation" aria-label="Main navigation">
+  <a class="nav__wordmark" href="/index.html">VYRAINE</a>
+  <ul class="nav__links" role="list">
+    <li><a href="/about.html">The House</a></li>
+    <li><a href="/ritual.html">The Ritual</a></li>
+    <li><a href="/index.html#collection">Collections</a></li>
+  </ul>
+  <div class="nav__actions">
+    <a class="nav__cart" href="/cart.html" aria-label="View cart">
+      <span class="nav__cart-label">Bag</span>
+      <span class="nav__cart-badge" aria-label="items in cart"></span>
+    </a>
+    <button class="nav__hamburger" id="navHamburger" type="button" aria-label="Open menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<div class="nav-overlay" id="navOverlay" role="dialog" aria-modal="true" aria-label="Navigation menu">
+  <div class="nav-overlay__top">
+    <a class="nav-overlay__wordmark" href="/index.html" tabindex="-1">VYRAINE</a>
+    <button class="nav-overlay__close" id="navClose" type="button" aria-label="Close menu">✕</button>
+  </div>
+  <ul class="nav-overlay__links" role="list">
+    <li style="--i:0"><a href="/about.html"><span class="nav-overlay__index">01</span>The House</a></li>
+    <li style="--i:1"><a href="/ritual.html"><span class="nav-overlay__index">02</span>The Ritual</a></li>
+    <li style="--i:2"><a href="/index.html#collection"><span class="nav-overlay__index">03</span>Collections</a></li>
+    <li style="--i:3"><a href="/cart.html"><span class="nav-overlay__index">04</span>Cart</a></li>
+  </ul>
+  <div class="nav-overlay__bottom">
+    <p class="nav-overlay__tagline">Imported oils · IFRA-certified · Made in India</p>
+    <a class="nav-overlay__social" href="https://www.instagram.com/vyraine.luxe" data-setting="instagram-href" target="_blank" rel="noopener noreferrer">@vyraine.luxe</a>
+  </div>
+</div>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Product image">
+  <button class="lightbox__close" id="lightboxClose" type="button" aria-label="Close image">✕</button>
+  <button class="lightbox__prev"  id="lightboxPrev"  type="button" aria-label="Previous image">←</button>
+  <div class="lightbox__img-wrap">
+    <img class="lightbox__img" id="lightboxImg" src="" alt="" width="900" height="900">
+  </div>
+  <button class="lightbox__next" id="lightboxNext" type="button" aria-label="Next image">→</button>
+</div>
+
+<!-- MAIN PRODUCT PAGE -->
+<main class="product-page" id="MainContent">
+
+  <!-- LEFT: gallery -->
+  <div class="product-page__gallery img-slot reveal-mask" id="gallery" role="img" aria-label="Product images — click to enlarge">
+    <!-- Placeholder art shown until images load -->
+    <svg class="placeholder-art" viewBox="0 0 320 460" aria-hidden="true" focusable="false">
+      <g class="placeholder-art__accent">
+        <circle class="placeholder-art__line" cx="160" cy="230" r="150" stroke-dasharray="2 14" stroke-opacity="0.5"/>
+        <circle class="placeholder-art__line" cx="160" cy="230" r="185" stroke-dasharray="1 18" stroke-opacity="0.32"/>
+        <circle class="placeholder-art__line" cx="160" cy="230" r="220" stroke-dasharray="1 22" stroke-opacity="0.18"/>
+      </g>
+      <g class="placeholder-art__bottle">
+        <rect class="placeholder-art__line" x="138" y="44" width="44" height="34" rx="14"/>
+        <rect class="placeholder-art__line" x="148" y="78" width="24" height="10"/>
+        <path class="placeholder-art__line" d="M148,88 L172,88 C192,88 220,99 220,122 L220,312 C220,334 205,342 185,342 L135,342 C115,342 100,334 100,312 L100,122 C100,99 128,88 148,88 Z"/>
+        <rect class="placeholder-art__line" x="125" y="190" width="70" height="44" rx="2" stroke-opacity="0.5"/>
+        <line class="placeholder-art__line" x1="110" y1="255" x2="210" y2="255" stroke-opacity="0.4"/>
+      </g>
+    </svg>
+    <div class="gallery-thumbs" id="galleryThumbs" aria-label="Product image thumbnails"></div>
+  </div>
+
+  <!-- RIGHT: info -->
+  <div class="product-page__info" id="productInfo">
+
+    <!-- Loading state -->
+    <div class="product-loading" id="productLoading" aria-live="polite">
+      <p class="product-page__gender" style="animation: pulse 1.4s ease-in-out infinite;">Loading…</p>
+    </div>
+
+    <!-- Product detail -->
+    <div class="product-detail" id="productDetail" style="display:none">
+
+      <p class="product-page__gender" id="pdGender"></p>
+      <h1 class="product-page__name" id="pdName"></h1>
+      <span class="product-page__divider"></span>
+
+      <div class="product-page__price-row">
+        <span class="product-page__price"          id="pdPrice"></span>
+        <span class="product-page__original-price" id="pdOriginalPrice" style="display:none"></span>
+      </div>
+      <p class="product-page__volume" id="pdVolume"></p>
+
+      <!-- Stock note (only when genuinely low or sold out) -->
+      <p class="stock-note" id="stockNote">
+        <span class="stock-note__dot" aria-hidden="true"></span>
+        <span id="stockNoteText"></span>
+      </p>
+
+      <!-- Heritage bar -->
+      <div class="heritage-bar" id="heritageBar">
+        <div class="heritage-bar__item">
+          <span class="heritage-bar__value" id="hbConc">EDP</span>
+          <span class="heritage-bar__label">Concentration</span>
+        </div>
+        <div class="heritage-bar__item">
+          <span class="heritage-bar__value" id="hbVol">50 ml</span>
+          <span class="heritage-bar__label">Volume</span>
+        </div>
+        <div class="heritage-bar__item">
+          <span class="heritage-bar__value">IFRA</span>
+          <span class="heritage-bar__label">Certified</span>
+        </div>
+        <div class="heritage-bar__item">
+          <span class="heritage-bar__value">India</span>
+          <span class="heritage-bar__label">Origin</span>
+        </div>
+      </div>
+
+      <p class="product-page__story" id="pdStory"></p>
+
+      <!-- Scent notes -->
+      <div class="notes-table" id="pdNotes" role="table" aria-label="Scent notes">
+        <div class="notes-table__row" role="row">
+          <span class="notes-table__label" role="rowheader">Top</span>
+          <span class="notes-table__value" id="pdNotesTop" role="cell"></span>
+        </div>
+        <div class="notes-table__row" role="row">
+          <span class="notes-table__label" role="rowheader">Heart</span>
+          <span class="notes-table__value" id="pdNotesHeart" role="cell"></span>
+        </div>
+        <div class="notes-table__row" role="row">
+          <span class="notes-table__label" role="rowheader">Base</span>
+          <span class="notes-table__value" id="pdNotesBase" role="cell"></span>
+        </div>
+      </div>
+
+      <!-- Quantity -->
+      <div class="quantity-row" id="quantityRow" role="group" aria-label="Quantity">
+        <span class="quantity-label">Qty</span>
+        <button class="qty-btn" id="qtyMinus" type="button" aria-label="Decrease quantity">−</button>
+        <span class="qty-display" id="qtyDisplay" aria-live="polite">1</span>
+        <button class="qty-btn" id="qtyPlus"  type="button" aria-label="Increase quantity">+</button>
+      </div>
+
+      <p class="inline-error" id="cartError" role="alert"></p>
+
+      <!-- Buttons -->
+      <div class="product-page__btns" id="productBtns">
+        <button class="btn btn--outline" id="btnAddToCollection" type="button">Add to Collection</button>
+        <button class="btn btn--solid"   id="btnAcquireNow"      type="button">Acquire Now →</button>
+      </div>
+
+      <!-- Sold-out state (hidden until stock = 0) -->
+      <div id="soldOutState" style="display:none; margin-top:16px;">
+        <p style="font-family:var(--font-body);font-weight:200;font-size:12px;letter-spacing:0.18em;text-transform:uppercase;color:rgba(245,240,232,0.4);">— Currently Unavailable —</p>
+      </div>
+
+      <!-- Trust badges -->
+      <div class="trust-badges">
+        <span class="trust-badges__item">
+          <svg viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+          IFRA-Certified
+        </span>
+        <span class="trust-badges__item">
+          <svg viewBox="0 0 24 24"><rect x="2" y="6" width="13" height="11" rx="1"/><path d="M15 9h3l3 3v5h-6z"/><circle cx="6.5" cy="18" r="1.6"/><circle cx="17.5" cy="18" r="1.6"/></svg>
+          Complimentary Shipping
+        </span>
+        <span class="trust-badges__item">
+          <svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="1.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          Secure Checkout
+        </span>
+        <span class="trust-badges__item">
+          <svg viewBox="0 0 24 24"><path d="M12 2c-4 4-6 7-6 10a6 6 0 0 0 12 0c0-3-2-6-6-10z"/></svg>
+          Made in India
+        </span>
+      </div>
+
+    </div><!-- /product-detail -->
+
+    <!-- Error state -->
+    <div class="product-error" id="productError" style="display:none">
+      <p class="product-page__gender">This product could not be loaded.</p>
+      <p style="font-family:var(--font-body);font-weight:200;font-size:13px;color:rgba(245,240,232,0.5);margin-top:12px;">
+        It may no longer be available, or check your connection and try again.
+      </p>
+      <a href="/index.html#collection" style="font-family:var(--font-body);font-weight:200;font-size:12px;letter-spacing:0.18em;text-transform:uppercase;color:var(--cold-gold);text-decoration:none;margin-top:24px;display:inline-block;">← View All Collections</a>
+    </div>
+
+  </div><!-- /product-page__info -->
+
+</main>
+
+
+<!-- STICKY MOBILE BUY BAR -->
+<div class="sticky-buy" id="stickyBuy" aria-hidden="true">
+  <div class="sticky-buy__info">
+    <p class="sticky-buy__name" id="stickyName"></p>
+    <p class="sticky-buy__price" id="stickyPrice"></p>
+  </div>
+  <button class="sticky-buy__btn" id="stickyBtn" type="button">Acquire Now</button>
+</div>
+
+
+<!-- SCENT PYRAMID -->
+<section class="note-pyramid reveal" id="pyramidSection">
+  <p class="note-pyramid__title">The Composition</p>
+  <div class="pyramid" id="pyramidEl" role="presentation"></div>
+</section>
+
+
+<!-- REVIEWS -->
+<section class="reviews-section reveal" id="reviewsSection">
+  <p class="reviews-section__title">From Those Who Wear It</p>
+  <div id="reviewsList" aria-live="polite"></div>
+  <p class="reviews-empty" id="reviewsEmpty" style="display:none;">No reviews yet. Be the first.</p>
+</section>
+
+
+<!-- REVIEW FORM -->
+<section class="review-form reveal">
+  <p class="review-form__title">Leave a Note</p>
+  <div class="form-field">
+    <label class="form-label" for="reviewName">Your Name</label>
+    <input class="form-input" id="reviewName" type="text" autocomplete="name" maxlength="80">
+  </div>
+  <div class="form-field">
+    <label class="form-label">Rating</label>
+    <div class="star-rating" id="starRating" role="group" aria-label="Select rating">
+      <span class="star-rating__star" data-value="1" role="button" tabindex="0" aria-label="1 star">★</span>
+      <span class="star-rating__star" data-value="2" role="button" tabindex="0" aria-label="2 stars">★</span>
+      <span class="star-rating__star" data-value="3" role="button" tabindex="0" aria-label="3 stars">★</span>
+      <span class="star-rating__star" data-value="4" role="button" tabindex="0" aria-label="4 stars">★</span>
+      <span class="star-rating__star" data-value="5" role="button" tabindex="0" aria-label="5 stars">★</span>
+    </div>
+  </div>
+  <div class="form-field">
+    <label class="form-label" for="reviewBody">Your Experience</label>
+    <textarea class="form-textarea" id="reviewBody" rows="5" maxlength="1000" placeholder="Write in your own words…"></textarea>
+  </div>
+  <p class="inline-error" id="reviewError" role="alert"></p>
+  <p class="review-success" id="reviewSuccess" style="display:none; color:var(--cold-gold); font-family:var(--font-body); font-size:13px; letter-spacing:0.08em; margin-bottom:16px;">Your note has been received. It will appear once approved.</p>
+  <button class="btn btn--outline review-form__submit" id="reviewSubmit" type="button" style="max-width:280px;">Submit →</button>
+</section>
+
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer__grid">
+    <div>
+      <a class="footer__wordmark" href="/index.html">VYRAINE</a>
+      <p class="footer__tagline">Luxury Indian Fragrance.<br>Imported oils. IFRA-certified. Made in India.</p>
+    </div>
+    <div>
+      <span class="footer__col-label">Explore</span>
+      <ul class="footer__links" id="footerProducts" role="list">
+        <li><a href="/about.html">The House</a></li>
+        <li><a href="/ritual.html">The Ritual</a></li>
+      </ul>
+    </div>
+    <div>
+      <span class="footer__col-label">Connect</span>
+      <a class="footer__instagram" href="https://www.instagram.com/vyraine.luxe" data-setting="instagram-href" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+          <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+        </svg>
+        @vyraine.luxe
+      </a>
+    </div>
+  </div>
+  <div class="footer__bottom">
+    <p class="footer__copyright">© 2026 Vyraine. All rights reserved.</p>
+    <div class="footer__secure">
+      <span class="footer__secure-item">
+        <svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="1.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        Secure Checkout
+      </span>
+      <span class="footer__secure-item">
+        <svg viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+        IFRA-Certified
+      </span>
+    </div>
+  </div>
+</footer>
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="/js/supabase-config.js"></script>
+<script src="/js/nav.js"></script>
+<script src="/js/settings.js"></script>
+<script src="/js/crosssell.js"></script>
+<script src="/js/polish.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ── Read slug from URL: /product/fleur-dor OR ?slug=fleur-dor ──
+  var PRODUCT_SLUG = (function () {
+    // Netlify rewrites: /products/fleur-dor → product.html?slug=fleur-dor
+    var params = new URLSearchParams(window.location.search);
+    if (params.get('slug')) return params.get('slug');
+    // Direct path: grab last segment
+    var parts = window.location.pathname.replace(/\/$/, '').split('/');
+    return parts[parts.length - 1] || null;
+  })();
+
+  var productData    = null;
+  var currentQty     = 1;
+  var selectedRating = 0;
+  var lightboxImages = [];
+  var lightboxIndex  = 0;
+  var activeImageIndex = 0;
+
+  // ── DOM refs ──────────────────────────────────────────────────
+  var pdGender        = document.getElementById('pdGender');
+  var pdName          = document.getElementById('pdName');
+  var pdPrice         = document.getElementById('pdPrice');
+  var pdOriginalPrice = document.getElementById('pdOriginalPrice');
+  var pdVolume        = document.getElementById('pdVolume');
+  var pdStory         = document.getElementById('pdStory');
+  var pdNotesTop      = document.getElementById('pdNotesTop');
+  var pdNotesHeart    = document.getElementById('pdNotesHeart');
+  var pdNotesBase     = document.getElementById('pdNotesBase');
+  var qtyDisplay      = document.getElementById('qtyDisplay');
+  var qtyMinus        = document.getElementById('qtyMinus');
+  var qtyPlus         = document.getElementById('qtyPlus');
+  var cartError       = document.getElementById('cartError');
+  var btnAddToCol     = document.getElementById('btnAddToCollection');
+  var btnAcquireNow   = document.getElementById('btnAcquireNow');
+  var productLoading  = document.getElementById('productLoading');
+  var productDetail   = document.getElementById('productDetail');
+  var productError    = document.getElementById('productError');
+  var pyramidEl       = document.getElementById('pyramidEl');
+  var reviewsList     = document.getElementById('reviewsList');
+  var reviewsEmpty    = document.getElementById('reviewsEmpty');
+  var stickyBuy       = document.getElementById('stickyBuy');
+  var stickyBtn       = document.getElementById('stickyBtn');
+
+  // ── Load product ──────────────────────────────────────────────
+  function loadProduct() {
+    if (!PRODUCT_SLUG) {
+      showError();
+      return;
+    }
+
+    vyraineDB
+      .from('products')
+      .select('*')
+      .eq('slug', PRODUCT_SLUG)
+      .eq('is_active', true)
+      .single()
+      .then(function (result) {
+        if (result.error || !result.data) {
+          showError();
+          return;
+        }
+        productData = result.data;
+        renderProduct(result.data);
+        loadReviews(result.data.id);
+        populateFooterProducts();
+      })
+      .catch(function () {
+        showError();
+      });
+  }
+
+  function showError() {
+    productLoading.style.display = 'none';
+    productError.style.display   = 'block';
+    if (typeof showGlobalErrorBanner === 'function') {
+      showGlobalErrorBanner('Could not load this product. Please check your connection and refresh.');
+    }
+  }
+
+  // ── Render product ────────────────────────────────────────────
+  function renderProduct(p) {
+    var genderMap = {
+      feminine:  'Feminine Eau de Parfum',
+      unisex:    'Unisex Eau de Parfum',
+      masculine: 'Masculine Eau de Parfum'
+    };
+    pdGender.textContent = genderMap[p.gender] || 'Eau de Parfum';
+    pdName.textContent   = p.name;
+
+    // Page title + meta
+    var pageTitle = p.name + ' — ' + (genderMap[p.gender] || 'EDP') + ' | Vyraine Luxury Fragrance India';
+    document.title = pageTitle;
+    setMeta('canonicalTag',  'href',    'https://vyraine.com/products/' + p.slug);
+    setMeta('ogTitle',       'content', p.name + ' | Vyraine');
+    setMeta('ogDesc',        'content', p.tagline || 'Luxury Indian fragrance.');
+    setMeta('ogUrl',         'content', 'https://vyraine.com/products/' + p.slug);
+    setMeta('twitterTitle',  'content', p.name + ' | Vyraine');
+    setMeta('twitterDesc',   'content', p.tagline || 'Luxury Indian fragrance.');
+    if (p.image_urls && p.image_urls.length > 0) {
+      setMeta('ogImage',      'content', p.image_urls[0]);
+      setMeta('twitterImage', 'content', p.image_urls[0]);
+    }
+
+    // Gallery
+    renderGalleryImages(p);
+
+    // Price
+    pdPrice.textContent = formatPrice(p.price);
+    if (p.original_price && p.original_price > p.price) {
+      pdOriginalPrice.textContent   = formatPrice(p.original_price);
+      pdOriginalPrice.style.display = 'inline';
+    }
+
+    // Volume + heritage bar
+    var vol = (p.volume_ml || 50) + ' ml';
+    pdVolume.textContent = vol;
+    var hbVol = document.getElementById('hbVol');
+    if (hbVol) hbVol.textContent = vol;
+
+    // Stock / sold-out state
+    if (p.stock <= 0) {
+      document.getElementById('productBtns').style.display  = 'none';
+      document.getElementById('quantityRow').style.display  = 'none';
+      document.getElementById('soldOutState').style.display = 'block';
+      var sn = document.getElementById('stockNote');
+      var st = document.getElementById('stockNoteText');
+      if (sn && st) { st.textContent = 'Out of stock'; sn.classList.add('stock-note--visible'); }
+    } else if (p.stock <= 15) {
+      var sn2 = document.getElementById('stockNote');
+      var st2 = document.getElementById('stockNoteText');
+      if (sn2 && st2) { st2.textContent = 'Only ' + p.stock + ' left in this batch'; sn2.classList.add('stock-note--visible'); }
+    }
+
+    // Sticky bar
+    var stickyName = document.getElementById('stickyName');
+    var stickyPrice = document.getElementById('stickyPrice');
+    if (stickyName)  stickyName.textContent  = p.name;
+    if (stickyPrice) stickyPrice.textContent = formatPrice(p.price) + ' · ' + vol;
+
+    // Story + notes
+    pdStory.textContent      = p.story || '';
+    var notes = p.scent_notes || {};
+    pdNotesTop.textContent   = (notes.top   || []).join(', ');
+    pdNotesHeart.textContent = (notes.heart || []).join(', ');
+    pdNotesBase.textContent  = (notes.base  || []).join(', ');
+
+    // Pyramid
+    buildPyramid(notes);
+
+    // Structured data (JSON-LD)
+    var ld = {
+      '@context': 'https://schema.org',
+      '@type':    'Product',
+      name:        p.name,
+      description: p.story || p.tagline || '',
+      brand:       { '@type': 'Brand', name: 'Vyraine' },
+      image:        (p.image_urls && p.image_urls.length > 0) ? p.image_urls[0] : '',
+      url:          'https://vyraine.com/products/' + p.slug,
+      offers: {
+        '@type':       'Offer',
+        price:          String(Math.round(p.price / 100)),
+        priceCurrency:  'INR',
+        availability:   p.stock > 0
+          ? 'https://schema.org/InStock'
+          : 'https://schema.org/OutOfStock',
+        url: 'https://vyraine.com/products/' + p.slug
+      }
+    };
+    document.getElementById('productSchema').textContent = JSON.stringify(ld);
+
+    // Show detail, hide loader
+    productLoading.style.display = 'none';
+    productDetail.style.display  = 'block';
+  }
+
+  function setMeta(id, attr, value) {
+    var el = document.getElementById(id);
+    if (el) el.setAttribute(attr, value);
+  }
+
+  // ── Gallery ───────────────────────────────────────────────────
+  function renderGalleryImages(p) {
+    var galleryEl = document.getElementById('gallery');
+    var thumbsEl  = document.getElementById('galleryThumbs');
+    var urls = (p.image_urls || []).filter(Boolean);
+    if (!galleryEl || urls.length === 0) return;
+
+    var mainImg = galleryEl.querySelector('.gallery__main-img');
+    if (!mainImg) {
+      mainImg           = document.createElement('img');
+      mainImg.className = 'gallery__main-img';
+      mainImg.loading   = 'eager';
+      galleryEl.insertBefore(mainImg, galleryEl.firstChild);
+    }
+    mainImg.src = urls[0];
+    mainImg.alt = p.name + ' — product image';
+    activeImageIndex = 0;
+    lightboxImages   = urls;
+
+    if (thumbsEl && urls.length > 1) {
+      thumbsEl.innerHTML = '';
+      urls.forEach(function (url, i) {
+        var btn = document.createElement('button');
+        btn.type      = 'button';
+        btn.className = 'thumb' + (i === 0 ? ' thumb--active' : '');
+        btn.setAttribute('aria-label', 'View image ' + (i + 1));
+        var img = document.createElement('img');
+        img.src     = url;
+        img.alt     = p.name + ' thumbnail ' + (i + 1);
+        img.loading = 'lazy';
+        btn.appendChild(img);
+        btn.addEventListener('click', function () {
+          mainImg.src      = url;
+          activeImageIndex = i;
+          lightboxIndex    = i;
+          thumbsEl.querySelectorAll('.thumb').forEach(function (el) {
+            el.classList.toggle('thumb--active', el === btn);
+          });
+        });
+        thumbsEl.appendChild(btn);
+      });
+      thumbsEl.classList.add('gallery-thumbs--visible');
+    }
+  }
+
+  // ── Pyramid ───────────────────────────────────────────────────
+  function buildPyramid(notes) {
+    if (!pyramidEl) return;
+    var tiers = [
+      { label: 'Top',   notes: (notes.top   || []).join(' · ') },
+      { label: 'Heart', notes: (notes.heart || []).join(' · ') },
+      { label: 'Base',  notes: (notes.base  || []).join(' · ') },
+    ];
+    var html = '';
+    tiers.forEach(function (tier, i) {
+      if (i > 0) html += '<div class="pyramid__separator"></div>';
+      html += '<div class="pyramid__tier">'
+            + '<p class="pyramid__tier-label">' + tier.label + '</p>'
+            + '<p class="pyramid__tier-notes">' + escHtml(tier.notes) + '</p>'
+            + '</div>';
+    });
+    pyramidEl.innerHTML = html;
+  }
+
+  // ── Reviews ───────────────────────────────────────────────────
+  function loadReviews(productId) {
+    vyraineDB
+      .from('reviews')
+      .select('*')
+      .eq('product_id', productId)
+      .eq('is_approved', true)
+      .order('created_at', { ascending: false })
+      .then(function (result) {
+        var reviews = result.data || [];
+        if (reviews.length === 0) { reviewsEmpty.style.display = 'block'; return; }
+        var html = '';
+        reviews.forEach(function (r) {
+          var date = new Date(r.created_at).toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' });
+          html += '<div class="review-card">'
+                + '<div class="review-card__meta">'
+                + '<span class="review-card__name">'   + escHtml(r.customer_name) + '</span>'
+                + '<span class="review-card__rating">' + r.rating + ' / 5</span>'
+                + '<span class="review-card__date">'   + date + '</span>'
+                + '</div>'
+                + '<p class="review-card__body">' + escHtml(r.body) + '</p>'
+                + '</div>';
+        });
+        reviewsList.innerHTML = html;
+      });
+  }
+
+  // ── Footer — inject active products ──────────────────────────
+  function populateFooterProducts() {
+    vyraineDB
+      .from('products')
+      .select('name, slug')
+      .eq('is_active', true)
+      .order('created_at')
+      .then(function (result) {
+        var products = result.data || [];
+        var footerList = document.getElementById('footerProducts');
+        if (!footerList || products.length === 0) return;
+        var existing = footerList.innerHTML;
+        var items = '';
+        products.forEach(function (p) {
+          items += '<li><a href="/product.html?slug=' + encodeURIComponent(p.slug) + '">' + escHtml(p.name) + '</a></li>';
+        });
+        footerList.innerHTML = existing + items;
+      });
+  }
+
+  // ── Quantity ──────────────────────────────────────────────────
+  function updateQty(val) {
+    currentQty = Math.max(1, Math.min(10, val));
+    qtyDisplay.textContent = currentQty;
+  }
+  qtyMinus.addEventListener('click', function () { updateQty(currentQty - 1); });
+  qtyPlus.addEventListener('click',  function () { updateQty(currentQty + 1); });
+
+  // ── Add to cart ───────────────────────────────────────────────
+  function handleAddToCart(redirect) {
+    if (!productData) return;
+    cartError.textContent = '';
+    cartError.classList.remove('inline-error--visible');
+
+    if (productData.stock <= 0) {
+      cartError.textContent = 'This product is currently out of stock.';
+      cartError.classList.add('inline-error--visible');
+      return;
+    }
+    if (productData.stock < currentQty) {
+      cartError.textContent = 'Only ' + productData.stock + ' remaining in stock.';
+      cartError.classList.add('inline-error--visible');
+      return;
+    }
+
+    addToCart({
+      product_id: productData.id,
+      slug:       productData.slug,
+      name:       productData.name,
+      price:      productData.price,
+      quantity:   currentQty,
+      image:      (productData.image_urls && productData.image_urls.length > 0) ? productData.image_urls[0] : '',
+    });
+
+    if (redirect) {
+      window.location.href = 'checkout.html';
+    } else {
+      btnAddToCol.textContent = 'Added ✓';
+      setTimeout(function () { btnAddToCol.textContent = 'Add to Collection'; }, 2000);
+      if (window.showCrossSell) {
+        setTimeout(function () { showCrossSellForAnySibling(); }, 600);
+      }
+    }
+  }
+
+  if (btnAddToCol)   btnAddToCol.addEventListener('click',   function () { handleAddToCart(false); });
+  if (btnAcquireNow) btnAcquireNow.addEventListener('click', function () { handleAddToCart(true);  });
+  if (stickyBtn)     stickyBtn.addEventListener('click',     function () { handleAddToCart(true);  });
+
+  // ── Review submission ─────────────────────────────────────────
+  document.getElementById('reviewSubmit').addEventListener('click', function () {
+    var reviewError   = document.getElementById('reviewError');
+    var reviewSuccess = document.getElementById('reviewSuccess');
+    var name  = document.getElementById('reviewName').value.trim();
+    var body  = document.getElementById('reviewBody').value.trim();
+
+    reviewError.textContent = '';
+    reviewError.classList.remove('inline-error--visible');
+    reviewSuccess.style.display = 'none';
+
+    if (!name)           { showReviewError('Please enter your name.'); return; }
+    if (!selectedRating) { showReviewError('Please select a rating.'); return; }
+    if (body.length < 10){ showReviewError('Please write at least a few words.'); return; }
+    if (!productData)    { showReviewError('Product not loaded yet.'); return; }
+
+    var btn = document.getElementById('reviewSubmit');
+    btn.textContent = 'Submitting…';
+    btn.disabled    = true;
+
+    vyraineDB
+      .from('reviews')
+      .insert({ product_id: productData.id, customer_name: name, rating: selectedRating, body: body, is_approved: false })
+      .then(function (result) {
+        btn.textContent = 'Submit →';
+        btn.disabled    = false;
+        if (result.error) { showReviewError('Could not submit. Please try again.'); return; }
+        document.getElementById('reviewName').value = '';
+        document.getElementById('reviewBody').value = '';
+        selectedRating = 0;
+        updateStars();
+        reviewSuccess.style.display = 'block';
+      });
+  });
+
+  // ── Star rating ───────────────────────────────────────────────
+  var stars = document.querySelectorAll('.star-rating__star');
+  stars.forEach(function (star) {
+    star.addEventListener('click', function () {
+      selectedRating = parseInt(this.dataset.value, 10);
+      updateStars();
+    });
+    star.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        selectedRating = parseInt(this.dataset.value, 10);
+        updateStars();
+      }
+    });
+  });
+  function updateStars() {
+    stars.forEach(function (s) {
+      s.classList.toggle('active', parseInt(s.dataset.value, 10) <= selectedRating);
+    });
+  }
+  function showReviewError(msg) {
+    var el = document.getElementById('reviewError');
+    el.textContent = msg;
+    el.classList.add('inline-error--visible');
+  }
+
+  // ── Lightbox ──────────────────────────────────────────────────
+  var lightbox      = document.getElementById('lightbox');
+  var lightboxImg   = document.getElementById('lightboxImg');
+  var lightboxClose = document.getElementById('lightboxClose');
+  var lightboxPrev  = document.getElementById('lightboxPrev');
+  var lightboxNext  = document.getElementById('lightboxNext');
+  var gallery       = document.getElementById('gallery');
+
+  gallery.addEventListener('click', function () {
+    if (lightboxImages.length > 0) {
+      lightboxIndex = activeImageIndex;
+      openLightbox();
+    }
+  });
+
+  function openLightbox() {
+    if (lightboxImages.length === 0) return;
+    lightboxImg.src = lightboxImages[lightboxIndex];
+    lightboxImg.alt = (productData ? productData.name : '') + ' — image ' + (lightboxIndex + 1);
+    lightbox.classList.add('lightbox--open');
+    document.body.style.overflow = 'hidden';
+    lightboxClose.focus();
+    lightboxPrev.style.display = lightboxImages.length > 1 ? 'flex' : 'none';
+    lightboxNext.style.display = lightboxImages.length > 1 ? 'flex' : 'none';
+  }
+  function closeLightbox() {
+    lightbox.classList.remove('lightbox--open');
+    document.body.style.overflow = '';
+  }
+
+  lightboxClose.addEventListener('click', closeLightbox);
+  lightbox.addEventListener('click', function (e) { if (e.target === lightbox) closeLightbox(); });
+  lightboxPrev.addEventListener('click', function () {
+    lightboxIndex = (lightboxIndex - 1 + lightboxImages.length) % lightboxImages.length;
+    lightboxImg.src = lightboxImages[lightboxIndex];
+  });
+  lightboxNext.addEventListener('click', function () {
+    lightboxIndex = (lightboxIndex + 1) % lightboxImages.length;
+    lightboxImg.src = lightboxImages[lightboxIndex];
+  });
+  document.addEventListener('keydown', function (e) {
+    if (!lightbox.classList.contains('lightbox--open')) return;
+    if (e.key === 'Escape')     closeLightbox();
+    if (e.key === 'ArrowLeft')  lightboxPrev.click();
+    if (e.key === 'ArrowRight') lightboxNext.click();
+  });
+
+  // ── Utility ───────────────────────────────────────────────────
+  function escHtml(str) {
+    var d = document.createElement('div');
+    d.appendChild(document.createTextNode(String(str || '')));
+    return d.innerHTML;
+  }
+
+  // ── Cross-sell sibling picker ───────────────────────────────────
+  // Scales to any catalog size: picks a random *other* active product
+  // rather than assuming there are exactly two products in the store.
+  function showCrossSellForAnySibling() {
+    if (!productData) return;
+    vyraineDB
+      .from('products')
+      .select('slug')
+      .eq('is_active', true)
+      .neq('id', productData.id)
+      .then(function (result) {
+        var siblings = result.data || [];
+        if (siblings.length === 0) return;
+        var pick = siblings[Math.floor(Math.random() * siblings.length)];
+        window.showCrossSell(pick.slug);
+      });
+  }
+
+  // ── Init ──────────────────────────────────────────────────────
+  document.addEventListener('DOMContentLoaded', loadProduct);
+
+})();
+</script>
+
+</body>
+</html>

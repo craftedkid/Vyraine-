@@ -1,0 +1,317 @@
+/* ============================================================
+   VYRAINE — product.css
+   Product page: product.html (dynamic, ?slug=fleur-dor / vyraine-91)
+   ============================================================ */
+
+/* ── Gallery container ──────────────────────────────────────── */
+/* The gallery div is sticky on desktop (managed in vyraine.css).
+   Thumbnails live INSIDE this container, overlaid at the bottom. */
+
+.product-page__gallery .gallery__main-img {
+  width:      100%;
+  height:     100%;
+  object-fit: contain;    /* show full bottle — luxury standard */
+  display:    block;
+  padding:    24px;       /* breathing room around bottle */
+  transition: opacity 240ms ease;
+  cursor:     zoom-in;
+  box-sizing: border-box;
+}
+
+/* ── Thumbnail strip — inside gallery, pinned to bottom ─────── */
+.gallery-thumbs {
+  display:        none; /* hidden until images exist */
+  position:       absolute;
+  bottom:         0;
+  left:           0;
+  right:          0;
+  z-index:        20;
+  flex-direction: row;
+  gap:            6px;
+  padding:        12px 16px;
+  background:     linear-gradient(to top, rgba(10,10,10,0.72) 0%, transparent 100%);
+  overflow-x:     auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.gallery-thumbs::-webkit-scrollbar {
+  display: none;
+}
+
+.gallery-thumbs--visible {
+  display: flex;
+}
+
+.thumb {
+  flex-shrink:  0;
+  width:        52px;
+  height:       52px;
+  overflow:     hidden;
+  cursor:       pointer;
+  border:       1px solid rgba(245, 240, 232, 0.12);
+  background:   var(--obsidian);
+  transition:   border-color var(--t-fast) ease, opacity var(--t-fast) ease;
+  padding:      0;
+  opacity:      0.72;
+}
+
+.thumb img {
+  width:      100%;
+  height:     100%;
+  object-fit: contain;
+  display:    block;
+  background: var(--smoke);
+  padding:    4px;
+  box-sizing: border-box;
+}
+
+.thumb:hover,
+.thumb--active {
+  border-color: var(--cold-gold);
+  opacity:      1;
+}
+
+
+/* ── Lightbox ───────────────────────────────────────────────── */
+.lightbox {
+  position:       fixed;
+  inset:          0;
+  z-index:        2000;
+  background:     rgba(10, 10, 10, 0.97);
+  display:        flex;
+  align-items:    center;
+  justify-content: center;
+  opacity:        0;
+  pointer-events: none;
+  transition:     opacity 200ms ease;
+}
+
+.lightbox--open {
+  opacity:        1;
+  pointer-events: all;
+}
+
+.lightbox__img-wrap {
+  max-width:  90vw;
+  max-height: 90vh;
+  display:    flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lightbox__img {
+  max-width:   100%;
+  max-height:  88vh;
+  object-fit:  contain;
+  display:     block;
+}
+
+.lightbox__close {
+  position:   absolute;
+  top:        24px;
+  right:      28px;
+  font-size:  18px;
+  color:      rgba(245, 240, 232, 0.4);
+  cursor:     pointer;
+  transition: color var(--t-fast) ease;
+  padding:    8px;
+  line-height: 1;
+  font-family: var(--font-body);
+  font-weight: 200;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-size:  11px;
+}
+
+.lightbox__close:hover {
+  color: var(--ivory);
+}
+
+.lightbox__prev,
+.lightbox__next {
+  position:       absolute;
+  top:            50%;
+  transform:      translateY(-50%);
+  font-size:      18px;
+  color:          rgba(245, 240, 232, 0.35);
+  cursor:         pointer;
+  padding:        20px 16px;
+  transition:     color var(--t-fast) ease;
+  display:        flex;
+  align-items:    center;
+  justify-content: center;
+  line-height:    1;
+}
+
+.lightbox__prev { left: 8px; }
+.lightbox__next { right: 8px; }
+
+.lightbox__prev:hover,
+.lightbox__next:hover {
+  color: var(--cold-gold);
+}
+
+
+/* ── Vyraine 91: darker atmospheric treatment ───────────────── */
+.product-page__gallery--dark {
+  background: #060606;
+}
+
+
+/* ── Placeholder art (shown before real images are uploaded) ── */
+.placeholder-art {
+  width:     60%;
+  max-width: 240px;
+  opacity:   0.35;
+}
+
+
+/* ── Product loading state ──────────────────────────────────── */
+.product-loading {
+  padding-top: 96px;
+}
+
+.product-loading .product-page__gender {
+  color: var(--mid-grey);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.4; }
+  50%       { opacity: 0.8; }
+}
+
+
+/* ── Scent Heritage Bar — new luxury element ────────────────── */
+.heritage-bar {
+  display:        flex;
+  gap:            0;
+  border-top:     1px solid rgba(245, 240, 232, 0.06);
+  border-bottom:  1px solid rgba(245, 240, 232, 0.06);
+  margin-bottom:  40px;
+  overflow:       hidden;
+}
+
+.heritage-bar__item {
+  flex:           1;
+  padding:        16px 0;
+  text-align:     center;
+  border-right:   1px solid rgba(245, 240, 232, 0.06);
+  display:        flex;
+  flex-direction: column;
+  gap:            5px;
+}
+
+.heritage-bar__item:last-child {
+  border-right: none;
+}
+
+.heritage-bar__value {
+  font-family:    var(--font-display);
+  font-weight:    300;
+  font-size:      22px;
+  letter-spacing: 0.02em;
+  color:          var(--ivory);
+}
+
+.heritage-bar__label {
+  font-family:    var(--font-body);
+  font-weight:    200;
+  font-size:      9px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color:          var(--mid-grey);
+}
+
+
+/* ── Note pyramid (below fold) ──────────────────────────────── */
+.note-pyramid {
+  background: var(--smoke);
+  padding:    80px 48px;
+  text-align: center;
+}
+
+.note-pyramid__title {
+  font-family:    var(--font-display);
+  font-weight:    300;
+  font-style:     italic;
+  font-size:      28px;
+  color:          var(--ivory);
+  margin-bottom:  48px;
+}
+
+.note-pyramid__tier {
+  margin-bottom:  32px;
+}
+
+.note-pyramid__tier-label {
+  font-family:    var(--font-body);
+  font-weight:    200;
+  font-size:      9px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color:          var(--cold-gold);
+  margin-bottom:  10px;
+}
+
+.note-pyramid__tier-notes {
+  font-family:    var(--font-body);
+  font-weight:    200;
+  font-size:      14px;
+  letter-spacing: 0.1em;
+  color:          rgba(245, 240, 232, 0.72);
+  line-height:    2;
+}
+
+
+/* ── Review submit button width override ────────────────────── */
+.review-form__submit {
+  max-width: 240px;
+}
+
+
+/* ── Mobile adjustments ─────────────────────────────────────── */
+@media (max-width: 900px) {
+  .note-pyramid {
+    padding: 56px 24px;
+  }
+
+  .product-page__gallery .gallery__main-img {
+    padding: 16px;
+    object-fit: contain;
+  }
+
+  .gallery-thumbs {
+    padding: 8px 12px;
+    gap:     5px;
+  }
+
+  .thumb {
+    width:  44px;
+    height: 44px;
+  }
+
+  .heritage-bar {
+    flex-wrap: wrap;
+  }
+
+  .heritage-bar__item {
+    flex: 0 0 50%;
+    border-bottom: 1px solid rgba(245, 240, 232, 0.06);
+  }
+
+  .heritage-bar__item:nth-child(even) {
+    border-right: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .product-page__gallery .gallery__main-img {
+    padding: 12px;
+  }
+
+  .heritage-bar__value {
+    font-size: 18px;
+  }
+}

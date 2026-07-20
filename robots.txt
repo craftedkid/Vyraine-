@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin.html
+Disallow: /admin-login
+Disallow: /admin-login.html
+Disallow: /checkout
+Disallow: /checkout.html
+Disallow: /cart
+Disallow: /cart.html
+Disallow: /order-success
+Disallow: /order-success.html
+
+Sitemap: https://vyraine.com/sitemap.xml

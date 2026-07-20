@@ -1,0 +1,1882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Vyraine</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@200;300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/vyraine.css">
+
+  <style>
+    /* Admin-specific overrides */
+    body { overflow-x: hidden; }
+
+    /* Hide the layout shell until auth is verified — prevents flash of admin UI */
+    .admin-layout { display: none; }
+    .admin-layout.auth-ready { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+
+    /* Sidebar */
+    .admin-sidebar {
+      background: #111; border-right: 1px solid rgba(245,240,232,0.06);
+      padding: 32px 0; position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    }
+    .admin-sidebar__logo {
+      display: block; font-family: var(--font-display); font-weight: 300;
+      font-size: 13px; letter-spacing: 0.28em; text-transform: uppercase;
+      color: var(--ivory); padding: 0 28px 28px;
+      border-bottom: 1px solid rgba(245,240,232,0.06); margin-bottom: 20px;
+    }
+    .admin-nav__item {
+      display: flex; align-items: center; gap: 12px; padding: 12px 28px;
+      font-family: var(--font-body); font-weight: 200; font-size: 12px;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: rgba(245,240,232,0.4); cursor: pointer;
+      transition: color 300ms ease, background-color 300ms ease;
+      border-left: 1px solid transparent;
+    }
+    .admin-nav__item:hover { color: var(--ivory); background: rgba(245,240,232,0.03); }
+    .admin-nav__item.active {
+      color: var(--cold-gold); background: rgba(184,150,12,0.06);
+      border-left-color: var(--cold-gold);
+    }
+    .admin-nav__signout {
+      margin-top: 32px; padding-top: 20px;
+      border-top: 1px solid rgba(245,240,232,0.06);
+    }
+
+    /* Main area */
+    .admin-main { padding: 40px 48px; overflow-y: auto; background: #0A0A0A; }
+    .admin-main__title {
+      font-family: var(--font-display); font-weight: 300; font-size: 32px;
+      letter-spacing: 0.02em; color: var(--ivory); margin-bottom: 36px;
+    }
+    .admin-tab { display: none; }
+    .admin-tab.active { display: block; }
+
+    /* Metric cards */
+    .metrics-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 32px; }
+    .metric-card {
+      background: #111; border: 1px solid rgba(245,240,232,0.06); padding: 22px 24px;
+    }
+    .metric-card__label {
+      font-family: var(--font-body); font-weight: 200; font-size: 10px;
+      letter-spacing: 0.2em; text-transform: uppercase; color: var(--mid-grey); margin-bottom: 10px;
+    }
+    .metric-card__value {
+      font-family: var(--font-display); font-weight: 300; font-size: 28px;
+      letter-spacing: 0.01em; color: var(--ivory); line-height: 1;
+    }
+    .metric-card__value.gold { color: var(--cold-gold); }
+
+    /* Charts */
+    .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 32px; }
+    .chart-card {
+      background: #111; border: 1px solid rgba(245,240,232,0.06); padding: 24px;
+    }
+    .chart-card__title {
+      font-family: var(--font-body); font-weight: 200; font-size: 10px;
+      letter-spacing: 0.2em; text-transform: uppercase; color: var(--mid-grey); margin-bottom: 20px;
+    }
+    canvas { display: block; width: 100% !important; }
+
+    /* Tables */
+    .admin-table-wrap {
+      background: #111; border: 1px solid rgba(245,240,232,0.06); overflow-x: auto; margin-bottom: 28px;
+    }
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table th {
+      font-family: var(--font-body); font-weight: 200; font-size: 10px; letter-spacing: 0.2em;
+      text-transform: uppercase; color: var(--mid-grey); text-align: left;
+      padding: 12px 16px; border-bottom: 1px solid rgba(245,240,232,0.08);
+    }
+    .data-table td {
+      font-family: var(--font-body); font-weight: 300; font-size: 13px;
+      color: rgba(245,240,232,0.7); padding: 13px 16px;
+      border-bottom: 1px solid rgba(245,240,232,0.04); vertical-align: middle;
+    }
+    .data-table tr:hover td { background: rgba(245,240,232,0.015); }
+
+    /* Status badge */
+    .badge {
+      display: inline-block; padding: 3px 10px; font-family: var(--font-body);
+      font-weight: 200; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+      border: 1px solid;
+    }
+    .badge-paid      { color: #7ab87a; border-color: rgba(122,184,122,0.3); }
+    .badge-pending   { color: #c4a130; border-color: rgba(196,161,48,0.3); }
+    .badge-shipped   { color: #6ab5d8; border-color: rgba(106,181,216,0.3); }
+    .badge-delivered { color: #a8c97a; border-color: rgba(168,201,122,0.3); }
+    .badge-cancelled { color: #c47a7a; border-color: rgba(196,122,122,0.3); }
+
+    /* Status select */
+    .status-select {
+      background: #1a1a1a; border: 1px solid rgba(245,240,232,0.1);
+      color: var(--ivory); font-family: var(--font-body); font-weight: 200;
+      font-size: 11px; letter-spacing: 0.1em; padding: 4px 8px;
+      cursor: pointer; outline: none;
+    }
+
+    /* Filters */
+    .filters-row { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; align-items: center; }
+    .filter-input {
+      background: transparent; border: 1px solid rgba(245,240,232,0.1);
+      padding: 8px 12px; font-family: var(--font-body); font-weight: 200;
+      font-size: 12px; color: var(--ivory); letter-spacing: 0.06em; outline: none;
+    }
+    .filter-input:focus { border-color: rgba(184,150,12,0.4); }
+    .filter-select {
+      background: #111; border: 1px solid rgba(245,240,232,0.1);
+      padding: 8px 12px; font-family: var(--font-body); font-weight: 200;
+      font-size: 12px; color: var(--ivory); letter-spacing: 0.06em; outline: none; cursor: pointer;
+    }
+    .action-btn {
+      font-family: var(--font-body); font-weight: 200; font-size: 11px;
+      letter-spacing: 0.14em; text-transform: uppercase; padding: 6px 14px;
+      border: 1px solid rgba(245,240,232,0.12); color: rgba(245,240,232,0.5);
+      cursor: pointer; transition: color 300ms, border-color 300ms;
+    }
+    .action-btn:hover { color: var(--cold-gold); border-color: var(--cold-gold); }
+    .action-btn.approve { color: #7ab87a; border-color: rgba(122,184,122,0.3); }
+    .action-btn.reject  { color: #c47a7a; border-color: rgba(196,122,122,0.3); }
+    .action-btn.danger  { color: #c47a7a; border-color: rgba(196,122,122,0.3); }
+
+    /* Pagination */
+    .pagination { display: flex; gap: 6px; margin-top: 20px; }
+    .page-btn {
+      width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-body); font-weight: 200; font-size: 12px;
+      color: rgba(245,240,232,0.4); border: 1px solid rgba(245,240,232,0.08); cursor: pointer;
+      transition: color 300ms, border-color 300ms;
+    }
+    .page-btn:hover, .page-btn.active { color: var(--cold-gold); border-color: rgba(184,150,12,0.4); }
+
+    /* Product edit form */
+    .product-edit-row td { padding: 0; }
+    .product-edit-form {
+      background: #0d0d0d; border-top: 1px solid rgba(245,240,232,0.06);
+      padding: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+    }
+    .product-edit-form .form-field { margin-bottom: 0; }
+    .product-edit-form .form-label {
+      font-family: var(--font-body); font-weight: 200; font-size: 10px;
+      letter-spacing: 0.18em; text-transform: uppercase; color: var(--mid-grey);
+      display: block; margin-bottom: 6px;
+    }
+    .product-edit-form .form-input,
+    .product-edit-form .form-textarea,
+    .product-edit-form .form-select {
+      background: transparent; border: 1px solid rgba(245,240,232,0.12);
+      padding: 10px 14px; font-family: var(--font-body); font-weight: 300;
+      font-size: 13px; color: var(--ivory); width: 100%; outline: none;
+    }
+    .product-edit-form .form-textarea { resize: vertical; min-height: 80px; }
+    .product-edit-form .full-col { grid-column: 1 / -1; }
+
+    /* Image management — grid + dropzone */
+    .image-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .image-thumb {
+      position: relative;
+      aspect-ratio: 1;
+      background: #0a0a0a;
+      border: 1px solid rgba(245,240,232,0.08);
+      overflow: hidden;
+    }
+    .image-thumb img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .image-thumb__cover {
+      position: absolute; top: 4px; left: 4px;
+      font-family: var(--font-body); font-weight: 200; font-size: 9px;
+      letter-spacing: 0.12em; text-transform: uppercase; color: var(--cold-gold);
+      background: rgba(13,13,13,0.85); padding: 2px 6px;
+      border: 1px solid rgba(184,150,12,0.3);
+    }
+    .image-thumb__remove {
+      position: absolute; top: 4px; right: 4px;
+      width: 20px; height: 20px; display: flex; align-items: center; justify-content: center;
+      font-size: 12px; line-height: 1; color: rgba(245,240,232,0.6);
+      background: rgba(13,13,13,0.85); border: 1px solid rgba(245,240,232,0.15);
+      cursor: pointer; transition: color 300ms, border-color 300ms;
+    }
+    .image-thumb__remove:hover { color: #c47a7a; border-color: rgba(196,122,122,0.4); }
+    .image-thumb__move {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      display: flex; gap: 1px;
+    }
+    .image-thumb__move button {
+      flex: 1; height: 22px; font-size: 11px;
+      background: rgba(13,13,13,0.85); color: rgba(245,240,232,0.6);
+      border: 1px solid rgba(245,240,232,0.1); cursor: pointer;
+      transition: color 300ms, border-color 300ms;
+    }
+    .image-thumb__move button:hover { color: var(--cold-gold); border-color: rgba(184,150,12,0.4); }
+    .image-thumb__move button:disabled { opacity: 0.25; cursor: default; }
+    .image-dropzone {
+      border: 1px dashed rgba(245,240,232,0.15);
+      padding: 22px; text-align: center; cursor: pointer;
+      font-family: var(--font-body); font-weight: 200; font-size: 11px;
+      letter-spacing: 0.14em; text-transform: uppercase; color: var(--mid-grey);
+      transition: border-color 300ms, color 300ms;
+    }
+    .image-dropzone:hover,
+    .image-dropzone.dragover {
+      border-color: rgba(184,150,12,0.5); color: var(--cold-gold);
+    }
+    .image-upload-status {
+      font-family: var(--font-body); font-weight: 200; font-size: 11px;
+      letter-spacing: 0.06em; color: var(--mid-grey); margin-top: 8px; min-height: 16px;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 2000; background: rgba(10,10,10,0.92);
+      display: flex; align-items: flex-end; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity 200ms;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal {
+      background: #111; border: 1px solid rgba(245,240,232,0.1); padding: 36px;
+      width: min(640px, 96vw); max-height: 88vh; overflow-y: auto; position: relative;
+      border-radius: 2px 2px 0 0;
+    }
+    .modal__close {
+      position: absolute; top: 14px; right: 18px; font-size: 20px;
+      color: rgba(245,240,232,0.3); cursor: pointer; line-height: 1;
+      transition: color 300ms;
+    }
+    .modal__close:hover { color: var(--ivory); }
+    .modal__title {
+      font-family: var(--font-display); font-weight: 300; font-size: 22px;
+      letter-spacing: 0.02em; color: var(--ivory); margin-bottom: 24px;
+    }
+
+    /* Toggle switch */
+    .toggle {
+      position: relative; display: inline-block; width: 36px; height: 20px;
+    }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider {
+      position: absolute; inset: 0; background: rgba(245,240,232,0.1);
+      transition: 300ms; cursor: pointer;
+    }
+    .toggle-slider::before {
+      content: ''; position: absolute; height: 14px; width: 14px;
+      left: 3px; bottom: 3px; background: rgba(245,240,232,0.4); transition: 300ms;
+    }
+    .toggle input:checked + .toggle-slider { background: rgba(184,150,12,0.4); }
+    .toggle input:checked + .toggle-slider::before {
+      transform: translateX(16px); background: var(--cold-gold);
+    }
+
+    @media (max-width: 900px) {
+      .admin-layout { grid-template-columns: 1fr; }
+      .admin-sidebar { position: static; height: auto; }
+      .metrics-grid { grid-template-columns: 1fr 1fr; }
+      .charts-grid  { grid-template-columns: 1fr; }
+      .admin-main   { padding: 24px; }
+      .product-edit-form { grid-template-columns: 1fr; }
+      .modal { padding: 28px 20px; }
+    }
+
+    @media (max-width: 480px) {
+      .metrics-grid { grid-template-columns: 1fr; }
+      .modal { padding: 24px 16px; max-height: 92vh; width: 100%; }
+      .modal__title { font-size: 18px; margin-bottom: 18px; }
+      .image-grid {
+        grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+        gap: 8px;
+      }
+      .image-thumb { /* slightly larger touch targets on mobile */ }
+      .image-dropzone { padding: 18px 12px; font-size: 10px; }
+      .admin-table { font-size: 11px; }
+      .admin-table th,
+      .admin-table td { padding: 10px 8px; }
+      /* Stack order/customer table columns on tiny screens */
+      .admin-table thead { display: none; }
+      .admin-table tr {
+        display: block;
+        border-bottom: 1px solid rgba(245,240,232,0.07);
+        padding: 12px 0;
+      }
+      .admin-table td {
+        display: flex;
+        justify-content: space-between;
+        border: none;
+        padding: 4px 8px;
+      }
+      .admin-table td::before {
+        content: attr(data-label);
+        font-size: 9px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--mid-grey);
+        font-weight: 200;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- MODAL (shared) -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modal">
+    <button class="modal__close" id="modalClose" type="button" aria-label="Close">✕</button>
+    <p class="modal__title" id="modalTitle"></p>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div class="admin-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="admin-sidebar" role="navigation" aria-label="Admin navigation">
+    <a class="admin-sidebar__logo" href="/index.html">VYRAINE</a>
+
+    <div class="admin-nav__item active" data-tab="dashboard">Dashboard</div>
+    <div class="admin-nav__item" data-tab="orders">Orders</div>
+    <div class="admin-nav__item" data-tab="products">Products</div>
+    <div class="admin-nav__item" data-tab="customers">Customers</div>
+    <div class="admin-nav__item" data-tab="discounts">Discounts</div>
+    <div class="admin-nav__item" data-tab="reviews">Reviews</div>
+    <div class="admin-nav__item" data-tab="settings">Settings</div>
+
+    <div class="admin-nav__signout">
+      <div class="admin-nav__item" id="signoutBtn">Sign Out</div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="admin-main" id="adminMain">
+
+    <!-- ── DASHBOARD ── -->
+    <div class="admin-tab active" id="tab-dashboard">
+      <p class="admin-main__title">Dashboard</p>
+
+      <!-- Row 1: This month -->
+      <p style="font-family:var(--font-body);font-weight:200;font-size:9px;letter-spacing:0.22em;text-transform:uppercase;color:var(--mid-grey);margin-bottom:10px;">This Month</p>
+      <div class="metrics-grid" id="metricsGrid" style="margin-bottom:12px;">
+        <div class="metric-card"><p class="metric-card__label">Revenue</p><p class="metric-card__value gold" id="metRevenue">—</p></div>
+        <div class="metric-card"><p class="metric-card__label">Orders</p><p class="metric-card__value" id="metOrders">—</p></div>
+        <div class="metric-card"><p class="metric-card__label">Avg Order Value</p><p class="metric-card__value" id="metAOV">—</p></div>
+        <div class="metric-card"><p class="metric-card__label">New Customers</p><p class="metric-card__value" id="metCustomers">—</p></div>
+      </div>
+
+      <!-- Row 2: All time -->
+      <p style="font-family:var(--font-body);font-weight:200;font-size:9px;letter-spacing:0.22em;text-transform:uppercase;color:var(--mid-grey);margin-bottom:10px;">All Time</p>
+      <div class="metrics-grid" style="margin-bottom:28px;grid-template-columns:repeat(4,1fr);">
+        <div class="metric-card"><p class="metric-card__label">Total Revenue</p><p class="metric-card__value gold" id="metTotalRevenue">—</p></div>
+        <div class="metric-card"><p class="metric-card__label">Total Orders</p><p class="metric-card__value" id="metTotalOrders">—</p></div>
+        <div class="metric-card"><p class="metric-card__label">Total Customers</p><p class="metric-card__value" id="metTotalCustomers">—</p></div>
+        <div class="metric-card"><p class="metric-card__label">Best Month</p><p class="metric-card__value" id="metBestMonth" style="font-size:16px;">—</p></div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="chart-card"><p class="chart-card__title">Revenue — Last 12 Months (₹)</p><canvas id="chartRevenue" height="180"></canvas></div>
+        <div class="chart-card"><p class="chart-card__title">Orders — Last 12 Months</p><canvas id="chartOrders" height="180"></canvas></div>
+        <div class="chart-card"><p class="chart-card__title">Revenue by Product</p><canvas id="chartByProduct" height="180"></canvas></div>
+        <div class="chart-card"><p class="chart-card__title">Order Status Breakdown</p><canvas id="chartStatus" height="180"></canvas></div>
+      </div>
+
+      <!-- Recent orders -->
+      <p style="font-family:var(--font-body);font-weight:200;font-size:9px;letter-spacing:0.22em;text-transform:uppercase;color:var(--mid-grey);margin-bottom:12px;margin-top:28px;">Recent Orders</p>
+      <div class="admin-table-wrap">
+        <table class="data-table" id="recentOrdersTable">
+          <thead><tr>
+            <th>Order</th><th>Customer</th><th>Amount</th><th>Status</th><th>Date</th>
+          </tr></thead>
+          <tbody id="recentOrdersBody"></tbody>
+        </table>
+      </div>
+    </div><!-- /dashboard -->
+
+
+    <!-- ── ORDERS ── -->
+    <div class="admin-tab" id="tab-orders">
+      <p class="admin-main__title">Orders</p>
+
+      <div class="filters-row">
+        <input class="filter-input" id="orderSearch" placeholder="Search by order ID, email, name…" style="flex:1; min-width:220px;">
+        <select class="filter-select" id="orderStatusFilter">
+          <option value="">All Statuses</option>
+          <option value="pending">Pending</option>
+          <option value="paid">Paid</option>
+          <option value="shipped">Shipped</option>
+          <option value="delivered">Delivered</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+        <button class="action-btn" id="exportOrdersBtn" type="button">Export CSV</button>
+      </div>
+
+      <div class="admin-table-wrap">
+        <table class="data-table">
+          <thead><tr>
+            <th>Order ID</th><th>Customer</th><th>Amount</th><th>Status</th><th>Date</th><th>Action</th>
+          </tr></thead>
+          <tbody id="ordersBody"></tbody>
+        </table>
+      </div>
+      <div class="pagination" id="ordersPagination"></div>
+    </div><!-- /orders -->
+
+
+    <!-- ── PRODUCTS ── -->
+    <div class="admin-tab" id="tab-products">
+      <p class="admin-main__title">Products</p>
+
+      <div class="filters-row">
+        <button class="action-btn" id="addProductBtn" type="button">+ Add Product</button>
+      </div>
+
+      <div class="admin-table-wrap">
+        <table class="data-table">
+          <thead><tr>
+            <th>Name</th><th>Price</th><th>Stock</th><th>Status</th><th>Actions</th>
+          </tr></thead>
+          <tbody id="productsBody"></tbody>
+        </table>
+      </div>
+    </div><!-- /products -->
+
+
+    <!-- ── CUSTOMERS ── -->
+    <div class="admin-tab" id="tab-customers">
+      <p class="admin-main__title">Customers</p>
+
+      <div class="filters-row">
+        <input class="filter-input" id="customerSearch" placeholder="Search by name or email…" style="flex:1; min-width:220px;">
+      </div>
+
+      <div class="admin-table-wrap">
+        <table class="data-table">
+          <thead><tr>
+            <th>Name</th><th>Email</th><th>Phone</th><th>Orders</th><th>Total Spent</th><th>Joined</th>
+          </tr></thead>
+          <tbody id="customersBody"></tbody>
+        </table>
+      </div>
+    </div><!-- /customers -->
+
+
+    <!-- ── DISCOUNTS ── -->
+    <div class="admin-tab" id="tab-discounts">
+      <p class="admin-main__title">Discounts</p>
+
+      <!-- Create new discount -->
+      <div style="background:#111; border:1px solid rgba(245,240,232,0.06); padding:28px; margin-bottom:24px;">
+        <p style="font-family:var(--font-body);font-weight:200;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--mid-grey);margin-bottom:20px;">New Discount Code</p>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px;">
+          <div class="form-field" style="margin-bottom:0">
+            <label class="form-label" for="dcCode">Code</label>
+            <input class="form-input" id="dcCode" type="text" style="text-transform:uppercase;" maxlength="32">
+          </div>
+          <div class="form-field" style="margin-bottom:0">
+            <label class="form-label" for="dcType">Type</label>
+            <select class="form-select" id="dcType">
+              <option value="percentage">Percentage</option>
+              <option value="fixed">Fixed (₹)</option>
+            </select>
+          </div>
+          <div class="form-field" style="margin-bottom:0">
+            <label class="form-label" for="dcValue">Value (₹ if Fixed, % if Percentage)</label>
+            <input class="form-input" id="dcValue" type="number" min="1">
+          </div>
+          <div class="form-field" style="margin-bottom:0">
+            <label class="form-label" for="dcMin">Min Order (₹)</label>
+            <input class="form-input" id="dcMin" type="number" min="0" value="0">
+          </div>
+          <div class="form-field" style="margin-bottom:0">
+            <label class="form-label" for="dcMaxUses">Max Uses (blank=∞)</label>
+            <input class="form-input" id="dcMaxUses" type="number" min="1">
+          </div>
+          <div class="form-field" style="margin-bottom:0">
+            <label class="form-label" for="dcExpiry">Expiry (optional)</label>
+            <input class="form-input" id="dcExpiry" type="datetime-local">
+          </div>
+        </div>
+        <p class="inline-error" id="dcError" role="alert"></p>
+        <button class="action-btn" id="createDiscountBtn" type="button" style="margin-top:8px;">Create Code</button>
+      </div>
+
+      <div class="admin-table-wrap">
+        <table class="data-table">
+          <thead><tr>
+            <th>Code</th><th>Type</th><th>Value</th><th>Min Order</th><th>Uses</th><th>Expiry</th><th>Active</th><th></th>
+          </tr></thead>
+          <tbody id="discountsBody"></tbody>
+        </table>
+      </div>
+    </div><!-- /discounts -->
+
+
+    <!-- ── REVIEWS ── -->
+    <div class="admin-tab" id="tab-reviews">
+      <p class="admin-main__title">Reviews</p>
+
+      <div class="filters-row">
+        <select class="filter-select" id="reviewStatusFilter">
+          <option value="all">All Reviews</option>
+          <option value="pending">Pending</option>
+          <option value="approved">Approved</option>
+        </select>
+      </div>
+
+      <div class="admin-table-wrap">
+        <table class="data-table">
+          <thead><tr>
+            <th>Product</th><th>Customer</th><th>Rating</th><th>Review</th><th>Date</th><th>Status</th><th>Actions</th>
+          </tr></thead>
+          <tbody id="reviewsBody"></tbody>
+        </table>
+      </div>
+    </div><!-- /reviews -->
+
+    <!-- ── SETTINGS ── -->
+    <div class="admin-tab" id="tab-settings">
+      <p class="admin-main__title">Settings</p>
+
+      <!-- Contact & Brand -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:720px;margin-bottom:32px;">
+
+        <div style="grid-column:1/-1;">
+          <p style="font-family:var(--font-body);font-weight:200;font-size:9px;letter-spacing:0.28em;text-transform:uppercase;color:var(--cold-gold);margin-bottom:18px;">Contact & Social</p>
+        </div>
+
+        <div class="form-field">
+          <label class="form-label">Instagram Handle <span style="color:var(--mid-grey)">(without @)</span></label>
+          <input class="form-input" id="setting_instagram_handle" type="text" placeholder="vyraine.luxe">
+        </div>
+
+        <div class="form-field">
+          <label class="form-label">Instagram URL</label>
+          <input class="form-input" id="setting_instagram_url" type="url" placeholder="https://www.instagram.com/vyraine.luxe">
+        </div>
+
+        <div class="form-field">
+          <label class="form-label">Contact Email</label>
+          <input class="form-input" id="setting_contact_email" type="email" placeholder="hello@vyraine.com">
+        </div>
+
+        <div class="form-field">
+          <label class="form-label">WhatsApp Number <span style="color:var(--mid-grey)">(with country code, no +)</span></label>
+          <input class="form-input" id="setting_whatsapp_number" type="text" placeholder="919876543210">
+        </div>
+
+        <div class="form-field" style="grid-column:1/-1;">
+          <label class="form-label">Address <span style="color:var(--mid-grey)">(shown in footer)</span></label>
+          <input class="form-input" id="setting_address" type="text" placeholder="Mumbai, India">
+        </div>
+
+        <div style="grid-column:1/-1;border-top:1px solid rgba(245,240,232,0.06);padding-top:24px;margin-top:8px;">
+          <p style="font-family:var(--font-body);font-weight:200;font-size:9px;letter-spacing:0.28em;text-transform:uppercase;color:var(--cold-gold);margin-bottom:18px;">Brand Copy</p>
+        </div>
+
+        <div class="form-field" style="grid-column:1/-1;">
+          <label class="form-label">Footer Tagline</label>
+          <textarea class="form-input" id="setting_footer_tagline" rows="2" style="resize:vertical;" placeholder="Luxury Indian Fragrance.&#10;Imported oils. IFRA-certified. Made in India."></textarea>
+        </div>
+
+        <div class="form-field" style="grid-column:1/-1;">
+          <label class="form-label">Return Policy <span style="color:var(--mid-grey)">(shown in FAQ)</span></label>
+          <textarea class="form-input" id="setting_return_policy" rows="3" style="resize:vertical;" placeholder="If something arrives damaged or not as described, message us within 48 hours of delivery and we will make it right."></textarea>
+        </div>
+
+      </div>
+
+      <div style="display:flex;gap:12px;align-items:center;margin-bottom:48px;">
+        <button class="action-btn approve" id="saveSettingsBtn" type="button" style="padding:12px 28px;font-size:11px;letter-spacing:0.14em;">Save Settings</button>
+        <span id="settingsSaveMsg" style="font-family:var(--font-body);font-weight:200;font-size:12px;color:var(--mid-grey);"></span>
+      </div>
+
+      <!-- Email Subscribers -->
+      <div style="border-top:1px solid rgba(245,240,232,0.06);padding-top:32px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+          <p style="font-family:var(--font-body);font-weight:200;font-size:9px;letter-spacing:0.28em;text-transform:uppercase;color:var(--cold-gold);">Email Subscribers</p>
+          <button class="action-btn" id="exportSubsBtn" type="button" style="font-size:10px;">Export CSV</button>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Email</th><th>Source</th><th>Date</th></tr></thead>
+            <tbody id="subscribersBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div><!-- /settings -->
+
+  </main>
+
+</div><!-- /admin-layout -->
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="/js/supabase-config.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ── Auth Guard ────────────────────────────────────────────────
+  document.addEventListener('DOMContentLoaded', function () {
+    vyraineDB.auth.getSession().then(function (result) {
+      var session = result.data && result.data.session;
+      if (!session) { window.location.href = 'admin-login.html'; return; }
+
+      vyraineDB.from('admin_users').select('id').eq('email', session.user.email).maybeSingle()
+        .then(function (res) {
+          if (!res.data) { window.location.href = 'admin-login.html'; return; }
+          document.querySelector('.admin-layout').classList.add('auth-ready');
+          initAdmin();
+          initSessionTimeout();
+        });
+    });
+  });
+
+  // ── Session timeout ───────────────────────────────────────────
+  // Auto sign-out after 30 minutes of no interaction, regardless of
+  // whether the underlying Supabase auth token is still technically
+  // valid. Protects an unattended admin laptop/screen.
+  var IDLE_TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes
+  var idleTimer = null;
+
+  function initSessionTimeout() {
+    resetIdleTimer();
+    ['mousemove', 'keydown', 'click', 'scroll', 'touchstart'].forEach(function (evt) {
+      document.addEventListener(evt, resetIdleTimer, { passive: true });
+    });
+  }
+
+  function resetIdleTimer() {
+    if (idleTimer) clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () {
+      vyraineDB.auth.signOut().then(function () {
+        window.location.href = 'admin-login.html?reason=idle';
+      });
+    }, IDLE_TIMEOUT_MS);
+  }
+
+  // ── Tab Switching ─────────────────────────────────────────────
+  var currentTab = 'dashboard';
+  var tabLoaded  = {};
+
+  document.querySelectorAll('.admin-nav__item[data-tab]').forEach(function (item) {
+    item.addEventListener('click', function () {
+      document.querySelectorAll('.admin-nav__item').forEach(function (el) { el.classList.remove('active'); });
+      document.querySelectorAll('.admin-tab').forEach(function (el) { el.classList.remove('active'); });
+      item.classList.add('active');
+      currentTab = item.dataset.tab;
+      document.getElementById('tab-' + currentTab).classList.add('active');
+      if (!tabLoaded[currentTab]) { loadTab(currentTab); tabLoaded[currentTab] = true; }
+    });
+  });
+
+  document.getElementById('signoutBtn').addEventListener('click', function () {
+    vyraineDB.auth.signOut().then(function () {
+      window.location.href = 'admin-login.html';
+    });
+  });
+
+  function initAdmin() {
+    loadTab('dashboard');
+    tabLoaded['dashboard'] = true;
+  }
+
+  function loadTab(tab) {
+    switch (tab) {
+      case 'dashboard': loadDashboard(); break;
+      case 'orders':    loadOrders();    break;
+      case 'products':  loadProducts();  break;
+      case 'customers': loadCustomers(); break;
+      case 'discounts': loadDiscounts(); break;
+      case 'reviews':   loadReviews();   break;
+      case 'settings':  loadSettings();  break;
+    }
+  }
+
+  // ── DASHBOARD ─────────────────────────────────────────────────
+  function loadDashboard() {
+    var now    = new Date();
+    var mStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
+    var mEnd   = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59).toISOString();
+
+    Promise.all([
+      // [0] This month's paid orders
+      vyraineDB.from('orders').select('total,status,created_at').eq('status','paid').gte('created_at', mStart).lte('created_at', mEnd),
+      // [1] This month new customers
+      vyraineDB.from('customers').select('id', { count: 'exact', head: true }).gte('created_at', mStart).lte('created_at', mEnd),
+      // [2] Recent 10 orders for table
+      vyraineDB.from('orders').select('id,total,status,created_at,customers(name,email)').order('created_at',{ascending:false}).limit(10),
+      // [3] All paid orders ever (for all-time metrics + charts)
+      vyraineDB.from('orders').select('total,status,created_at').eq('status','paid'),
+      // [4] All customers count
+      vyraineDB.from('customers').select('id', { count: 'exact', head: true }),
+    ]).then(function (results) {
+      var monthOrders   = results[0].data || [];
+      var monthCusts    = results[1].count || 0;
+      var recentOrders  = results[2].data || [];
+      var allPaidOrders = results[3].data || [];
+      var totalCusts    = results[4].count || 0;
+
+      // ── This month ─────────────────────────────────────────────
+      var monthRevenue = monthOrders.reduce(function (s,o) { return s + o.total; }, 0);
+      var monthAOV     = monthOrders.length ? Math.round(monthRevenue / monthOrders.length) : 0;
+
+      document.getElementById('metRevenue').textContent  = formatPrice(monthRevenue);
+      document.getElementById('metOrders').textContent   = monthOrders.length;
+      document.getElementById('metAOV').textContent      = formatPrice(monthAOV);
+      document.getElementById('metCustomers').textContent = monthCusts;
+
+      // ── All time ───────────────────────────────────────────────
+      var totalRevenue = allPaidOrders.reduce(function (s,o) { return s + o.total; }, 0);
+      var totalOrders  = allPaidOrders.length;
+
+      document.getElementById('metTotalRevenue').textContent   = formatPrice(totalRevenue);
+      document.getElementById('metTotalOrders').textContent    = totalOrders;
+      document.getElementById('metTotalCustomers').textContent = totalCusts;
+
+      // Best month
+      var monthBuckets = {};
+      allPaidOrders.forEach(function (o) {
+        var key = o.created_at.slice(0, 7); // "YYYY-MM"
+        monthBuckets[key] = (monthBuckets[key] || 0) + o.total;
+      });
+      var bestMonthKey = Object.keys(monthBuckets).sort(function (a,b) { return monthBuckets[b] - monthBuckets[a]; })[0];
+      if (bestMonthKey) {
+        var d = new Date(bestMonthKey + '-01');
+        document.getElementById('metBestMonth').textContent =
+          d.toLocaleDateString('en-IN', { month: 'short', year: '2-digit' });
+      }
+
+      renderRecentOrders(recentOrders);
+      buildCharts(allPaidOrders);
+    });
+  }
+
+  function renderRecentOrders(orders) {
+    var html = '';
+    orders.forEach(function (o) {
+      var cust = o.customers;
+      var date = new Date(o.created_at).toLocaleDateString('en-IN');
+      html += '<tr>'
+            + '<td style="font-size:11px;letter-spacing:0.08em;color:var(--mid-grey);">' + o.id.slice(-8).toUpperCase() + '</td>'
+            + '<td>' + escHtml((cust && cust.name) || '—') + '</td>'
+            + '<td style="color:var(--cold-gold);">' + formatPrice(o.total) + '</td>'
+            + '<td><span class="badge badge-' + o.status + '">' + o.status + '</span></td>'
+            + '<td style="color:var(--mid-grey);">' + date + '</td>'
+            + '</tr>';
+    });
+    document.getElementById('recentOrdersBody').innerHTML = html || '<tr><td colspan="5" style="color:var(--mid-grey);text-align:center;padding:24px;">No orders yet.</td></tr>';
+  }
+
+  // ── CANVAS CHARTS ─────────────────────────────────────────────
+  function buildCharts(allOrders) {
+    buildMonthlyCharts(allOrders);
+    buildProductDonut();
+    buildStatusDonut(allOrders);
+  }
+
+  function buildMonthlyCharts(orders) {
+    // Build last-12-months buckets
+    var now    = new Date();
+    var labels = [];
+    var revenueData = [];
+    var orderData   = [];
+
+    for (var i = 11; i >= 0; i--) {
+      var d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      labels.push(d.toLocaleDateString('en-IN', { month: 'short' }));
+      var rev = 0, cnt = 0;
+      orders.forEach(function (o) {
+        var od = new Date(o.created_at);
+        if (od.getFullYear() === d.getFullYear() && od.getMonth() === d.getMonth()) {
+          rev += o.total; cnt++;
+        }
+      });
+      revenueData.push(rev);
+      orderData.push(cnt);
+    }
+
+    drawBarChart('chartRevenue', labels, revenueData, function(v){ return '₹' + (v/100).toFixed(0); });
+    drawLineChart('chartOrders', labels, orderData, function(v){ return String(v); });
+  }
+
+  function drawBarChart(canvasId, labels, data, labelFn) {
+    var canvas = document.getElementById(canvasId);
+    if (!canvas) return;
+    var dpr = window.devicePixelRatio || 1;
+    var W   = canvas.offsetWidth;
+    var H   = 180;
+    canvas.width  = W * dpr;
+    canvas.height = H * dpr;
+    canvas.style.height = H + 'px';
+    var ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+
+    var padL = 52, padR = 12, padT = 16, padB = 32;
+    var cW = W - padL - padR;
+    var cH = H - padT - padB;
+    var max = Math.max.apply(null, data) || 1;
+
+    // Gridlines
+    ctx.strokeStyle = 'rgba(245,240,232,0.05)';
+    ctx.lineWidth   = 1;
+    for (var i = 0; i <= 4; i++) {
+      var y = padT + cH - (i / 4) * cH;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + cW, y); ctx.stroke();
+    }
+
+    // Bars
+    var gap  = cW / data.length;
+    var barW = gap * 0.55;
+    data.forEach(function (val, idx) {
+      var bH = (val / max) * cH;
+      var x  = padL + idx * gap + (gap - barW) / 2;
+      var y  = padT + cH - bH;
+      ctx.fillStyle  = '#B8960C';
+      ctx.globalAlpha = 0.65;
+      ctx.fillRect(x, y, barW, bH);
+      ctx.globalAlpha = 1;
+
+      // Month label
+      ctx.fillStyle  = 'rgba(107,107,107,0.7)';
+      ctx.font       = '9px Jost, sans-serif';
+      ctx.textAlign  = 'center';
+      ctx.fillText(labels[idx], x + barW / 2, padT + cH + 18);
+    });
+
+    // Y labels
+    ctx.fillStyle  = 'rgba(107,107,107,0.7)';
+    ctx.font       = '9px Jost, sans-serif';
+    ctx.textAlign  = 'right';
+    for (var j = 0; j <= 4; j++) {
+      var yv  = (j / 4) * max;
+      var ypos = padT + cH - (j / 4) * cH;
+      ctx.fillText(labelFn(yv), padL - 6, ypos + 3);
+    }
+  }
+
+  function drawLineChart(canvasId, labels, data, labelFn) {
+    var canvas = document.getElementById(canvasId);
+    if (!canvas) return;
+    var dpr = window.devicePixelRatio || 1;
+    var W   = canvas.offsetWidth;
+    var H   = 180;
+    canvas.width  = W * dpr;
+    canvas.height = H * dpr;
+    canvas.style.height = H + 'px';
+    var ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+
+    var padL = 36, padR = 12, padT = 16, padB = 32;
+    var cW = W - padL - padR;
+    var cH = H - padT - padB;
+    var max = Math.max.apply(null, data) || 1;
+
+    // Gridlines
+    ctx.strokeStyle = 'rgba(245,240,232,0.05)';
+    ctx.lineWidth   = 1;
+    for (var i = 0; i <= 4; i++) {
+      var y = padT + cH - (i / 4) * cH;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + cW, y); ctx.stroke();
+    }
+
+    // Line
+    ctx.strokeStyle = '#B8960C';
+    ctx.lineWidth   = 1.5;
+    ctx.lineJoin    = 'round';
+    ctx.beginPath();
+    data.forEach(function (val, idx) {
+      var x = padL + (idx / (data.length - 1)) * cW;
+      var y = padT + cH - (val / max) * cH;
+      if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    // Dots
+    data.forEach(function (val, idx) {
+      var x = padL + (idx / (data.length - 1)) * cW;
+      var y = padT + cH - (val / max) * cH;
+      ctx.fillStyle = '#B8960C';
+      ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // X labels
+    ctx.fillStyle = 'rgba(107,107,107,0.7)';
+    ctx.font      = '9px Jost, sans-serif';
+    ctx.textAlign = 'center';
+    data.forEach(function (_, idx) {
+      if (idx % 2 !== 0) return; // every other label to avoid crowding
+      var x = padL + (idx / (data.length - 1)) * cW;
+      ctx.fillText(labels[idx], x, padT + cH + 18);
+    });
+  }
+
+  function buildProductDonut() {
+    vyraineDB.from('order_items').select('quantity, price_at_purchase, products(name)').then(function (res) {
+      var items = res.data || [];
+      var totals = {};
+      items.forEach(function (item) {
+        var name = item.products ? item.products.name : 'Unknown';
+        totals[name] = (totals[name] || 0) + item.quantity * item.price_at_purchase;
+      });
+      var segments = Object.keys(totals).map(function (k, i) {
+        return { label: k, value: totals[k], color: i === 0 ? '#B8960C' : 'rgba(245,240,232,0.3)' };
+      });
+      drawDonut('chartByProduct', segments, formatPrice);
+    });
+  }
+
+  function buildStatusDonut(orders) {
+    var counts = { pending:0, paid:0, shipped:0, delivered:0, cancelled:0 };
+    orders.forEach(function (o) { if (counts[o.status] !== undefined) counts[o.status]++; });
+    var colors = { pending:'#c4a130', paid:'#7ab87a', shipped:'#6ab5d8', delivered:'#a8c97a', cancelled:'#c47a7a' };
+    var segments = Object.keys(counts).filter(function (k) { return counts[k] > 0; }).map(function (k) {
+      return { label: k, value: counts[k], color: colors[k] };
+    });
+    drawDonut('chartStatus', segments, String);
+  }
+
+  function drawDonut(canvasId, segments, valFn) {
+    var canvas = document.getElementById(canvasId);
+    if (!canvas) return;
+    var dpr = window.devicePixelRatio || 1;
+    var W   = canvas.offsetWidth;
+    var H   = 180;
+    canvas.width  = W * dpr;
+    canvas.height = H * dpr;
+    canvas.style.height = H + 'px';
+    var ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+
+    var total = segments.reduce(function (s, seg) { return s + seg.value; }, 0);
+    if (total === 0) {
+      ctx.fillStyle = 'rgba(107,107,107,0.4)';
+      ctx.font      = '12px Jost, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('No data', W / 2, H / 2);
+      return;
+    }
+
+    var cx = W * 0.38, cy = H / 2, r = Math.min(cx, cy) * 0.78, innerR = r * 0.58;
+    var angle = -Math.PI / 2;
+
+    segments.forEach(function (seg) {
+      var slice = (seg.value / total) * Math.PI * 2;
+      ctx.fillStyle = seg.color;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, r, angle, angle + slice);
+      ctx.closePath();
+      ctx.fill();
+      angle += slice;
+    });
+
+    // Inner hole
+    ctx.fillStyle = '#111';
+    ctx.beginPath(); ctx.arc(cx, cy, innerR, 0, Math.PI * 2); ctx.fill();
+
+    // Legend
+    var legendX = W * 0.72;
+    var legendY = H / 2 - (segments.length * 18) / 2;
+    segments.forEach(function (seg, i) {
+      var y = legendY + i * 22;
+      ctx.fillStyle = seg.color;
+      ctx.fillRect(legendX - 24, y - 5, 10, 10);
+      ctx.fillStyle  = 'rgba(245,240,232,0.6)';
+      ctx.font       = '10px Jost, sans-serif';
+      ctx.textAlign  = 'left';
+      ctx.fillText(seg.label.charAt(0).toUpperCase() + seg.label.slice(1), legendX - 10, y + 4);
+    });
+  }
+
+  // ── ORDERS TAB ────────────────────────────────────────────────
+  var ordersPage  = 0;
+  var ordersTotal = 0;
+  var PAGE_SIZE   = 20;
+
+  function loadOrders() {
+    var search  = document.getElementById('orderSearch').value.trim();
+    var status  = document.getElementById('orderStatusFilter').value;
+    var from    = ordersPage * PAGE_SIZE;
+    var to      = from + PAGE_SIZE - 1;
+
+    function runQuery(customerIds) {
+      var query = vyraineDB
+        .from('orders')
+        .select('id, total, status, created_at, discount_code, razorpay_payment_id, customer_id, customers(name,email)', { count: 'exact' })
+        .order('created_at', { ascending: false })
+        .range(from, to);
+
+      if (status) query = query.eq('status', status);
+
+      if (search) {
+        var conditions = ['razorpay_payment_id.ilike.%' + search + '%'];
+        if (customerIds && customerIds.length > 0) {
+          conditions.push('customer_id.in.(' + customerIds.join(',') + ')');
+        }
+        query = query.or(conditions.join(','));
+      }
+
+      query.then(function (res) {
+        ordersTotal = res.count || 0;
+        renderOrdersTable(res.data || []);
+        renderOrdersPagination();
+      });
+    }
+
+    // If searching, first resolve matching customer IDs by name/email
+    // (PostgREST .or() cannot filter on embedded/joined table columns directly)
+    if (search) {
+      vyraineDB
+        .from('customers')
+        .select('id')
+        .or('name.ilike.%' + search + '%,email.ilike.%' + search + '%')
+        .then(function (res) {
+          var ids = (res.data || []).map(function (c) { return c.id; });
+          runQuery(ids);
+        });
+    } else {
+      runQuery(null);
+    }
+  }
+
+  function renderOrdersTable(orders) {
+    var html = '';
+    orders.forEach(function (o) {
+      var cust = o.customers;
+      var date = new Date(o.created_at).toLocaleDateString('en-IN');
+      html += '<tr>'
+            + '<td style="font-size:11px;letter-spacing:0.06em;color:var(--mid-grey);">' + o.id.slice(-8).toUpperCase() + '</td>'
+            + '<td>' + escHtml((cust && cust.name) || '—') + '<br><span style="font-size:11px;color:var(--mid-grey);">' + escHtml((cust && cust.email) || '') + '</span></td>'
+            + '<td style="color:var(--cold-gold);">' + formatPrice(o.total) + '</td>'
+            + '<td><select class="status-select" onchange="updateOrderStatus(\'' + o.id + '\',this.value)">'
+            + ['pending','paid','shipped','delivered','cancelled'].map(function(s){
+                return '<option value="' + s + '"' + (o.status===s?' selected':'') + '>' + s + '</option>';
+              }).join('')
+            + '</select></td>'
+            + '<td style="color:var(--mid-grey);">' + date + '</td>'
+            + '<td><button class="action-btn" onclick="showOrderDetail(\'' + o.id + '\')" type="button">Detail</button></td>'
+            + '</tr>';
+    });
+    document.getElementById('ordersBody').innerHTML = html || '<tr><td colspan="6" style="color:var(--mid-grey);text-align:center;padding:24px;">No orders found.</td></tr>';
+  }
+
+  window.updateOrderStatus = function (orderId, newStatus) {
+    // Fetch the current status first, so stock is only ever decremented
+    // ONCE per order — guards against double-decrementing if an admin
+    // flips an order back and forth between statuses (e.g. paid → pending
+    // → paid by mistake).
+    vyraineDB.from('orders').select('status').eq('id', orderId).single().then(function (res) {
+      var wasAlreadyPaid = res.data && res.data.status === 'paid';
+
+      vyraineDB.from('orders').update({ status: newStatus }).eq('id', orderId).then(function () {
+        // Silent update — table already reflects the new value via the select element
+
+        if (newStatus === 'paid' && !wasAlreadyPaid) {
+          decrementStockForOrder(orderId);
+        }
+      });
+    });
+  };
+
+  // Reduces stock for every line item in an order. Called exactly once,
+  // the moment an order is first marked "paid" in the admin panel — this
+  // is the only place stock changes after a product is created, since
+  // there's no automated payment webhook in this build (see setup guide).
+  function decrementStockForOrder(orderId) {
+    vyraineDB
+      .from('order_items')
+      .select('product_id, quantity')
+      .eq('order_id', orderId)
+      .then(function (res) {
+        var items = res.data || [];
+        items.forEach(function (item) {
+          vyraineDB.rpc('decrement_stock', {
+            p_product_id: item.product_id,
+            p_quantity:   item.quantity,
+          }).catch(function () {});
+        });
+      });
+  }
+
+  window.showOrderDetail = function (orderId) {
+    vyraineDB
+      .from('orders')
+      .select('*, customers(*), order_items(*, products(name))')
+      .eq('id', orderId)
+      .single()
+      .then(function (res) {
+        if (res.error || !res.data) return;
+        var o = res.data;
+        var c = o.customers || {};
+        var addr = o.shipping_address || {};
+        var items = (o.order_items || []).map(function (i) {
+          return (i.products ? i.products.name : 'Item') + ' × ' + i.quantity + ' — ' + formatPrice(i.price_at_purchase * i.quantity);
+        }).join('<br>');
+
+        document.getElementById('modalTitle').textContent = 'Order #' + o.id.slice(-8).toUpperCase();
+        document.getElementById('modalBody').innerHTML = [
+          '<p style="font-family:var(--font-body);font-weight:200;font-size:13px;color:rgba(245,240,232,0.7);line-height:1.8;">',
+          '<strong>Customer:</strong> ' + escHtml(c.name || '—') + ' &lt;' + escHtml(c.email || '—') + '&gt;<br>',
+          '<strong>Phone:</strong> ' + escHtml(addr.phone || '—') + '<br>',
+          '<strong>Address:</strong> ' + escHtml([addr.address_line1, addr.address_line2, addr.city, addr.state, addr.pincode].filter(Boolean).join(', ')) + '<br>',
+          '<strong>Payment ID:</strong> ' + escHtml(o.razorpay_payment_id || '—') + '<br>',
+          '<strong>Status:</strong> ' + o.status + '<br>',
+          '<strong>Total:</strong> ' + formatPrice(o.total) + (o.discount_amount > 0 ? ' (Discount: ' + formatPrice(o.discount_amount) + ')' : '') + '<br><br>',
+          '<strong>Items:</strong><br>' + items,
+          '</p>',
+        ].join('');
+        openModal();
+      });
+  };
+
+  function renderOrdersPagination() {
+    var totalPages = Math.ceil(ordersTotal / PAGE_SIZE);
+    var html = '';
+    for (var i = 0; i < totalPages; i++) {
+      html += '<button class="page-btn' + (i === ordersPage ? ' active' : '') + '" data-page="' + i + '" type="button">' + (i + 1) + '</button>';
+    }
+    var el = document.getElementById('ordersPagination');
+    el.innerHTML = html;
+    el.querySelectorAll('.page-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        ordersPage = parseInt(this.dataset.page, 10);
+        loadOrders();
+      });
+    });
+  }
+
+  document.getElementById('orderSearch').addEventListener('input', debounce(function () { ordersPage = 0; loadOrders(); }, 350));
+  document.getElementById('orderStatusFilter').addEventListener('change', function () { ordersPage = 0; loadOrders(); });
+
+  document.getElementById('exportOrdersBtn').addEventListener('click', function () {
+    vyraineDB.from('orders').select('id, total, status, created_at, customers(name,email)').order('created_at',{ascending:false}).then(function (res) {
+      var rows = [['Order ID','Customer','Email','Amount','Status','Date']];
+      (res.data || []).forEach(function (o) {
+        var c = o.customers || {};
+        rows.push([o.id.slice(-8).toUpperCase(), c.name || '', c.email || '', (o.total/100).toFixed(2), o.status, new Date(o.created_at).toLocaleDateString('en-IN')]);
+      });
+      downloadCSV(rows, 'vyraine-orders.csv');
+    });
+  });
+
+  // ── PRODUCTS TAB ──────────────────────────────────────────────
+  function loadProducts() {
+    vyraineDB.from('products').select('*').order('created_at').then(function (res) {
+      renderProductsTable(res.data || []);
+    });
+  }
+
+  function renderProductsTable(products) {
+    var html = '';
+    products.forEach(function (p) {
+      html += '<tr>'
+            + '<td>' + escHtml(p.name) + '</td>'
+            + '<td style="color:var(--cold-gold);">' + formatPrice(p.price)
+            + (p.original_price ? ' <span style="color:var(--mid-grey);text-decoration:line-through;font-size:11px;">' + formatPrice(p.original_price) + '</span>' : '')
+            + '</td>'
+            + '<td>' + p.stock + '</td>'
+            + '<td><label class="toggle"><input type="checkbox"' + (p.is_active ? ' checked' : '') + ' onchange="toggleProduct(\'' + p.id + '\',this.checked)"><span class="toggle-slider"></span></label></td>'
+            + '<td><button class="action-btn" onclick="editProduct(\'' + p.id + '\')" type="button">Edit</button></td>'
+            + '</tr>';
+    });
+    document.getElementById('productsBody').innerHTML = html;
+  }
+
+  window.toggleProduct = function (id, active) {
+    vyraineDB.from('products').update({ is_active: active }).eq('id', id).then(function () {});
+  };
+
+  // ── PRODUCT IMAGE MANAGEMENT ──────────────────────────────────
+  var editingProduct = null; // { id, image_urls: [] } — set while edit modal is open
+
+  window.editProduct = function (id) {
+    vyraineDB.from('products').select('*').eq('id', id).single().then(function (res) {
+      if (res.error || !res.data) return;
+      var p = res.data;
+      var notes = p.scent_notes || {};
+
+      editingProduct = { id: p.id, image_urls: (p.image_urls || []).slice() };
+
+      document.getElementById('modalTitle').textContent = 'Edit: ' + p.name;
+      document.getElementById('modalBody').innerHTML = [
+        '<div class="product-edit-form">',
+        field('Name',     'ep_name',     'input',    p.name),
+        field('Slug',     'ep_slug',     'input',    p.slug),
+        field('Tagline',  'ep_tagline',  'input',    p.tagline || ''),
+        field('Gender',   'ep_gender',   'select:feminine,unisex,masculine', p.gender),
+        '<div class="form-field full-col">' + label('Story') + '<textarea class="form-textarea" id="ep_story" rows="4">' + escHtml(p.story || '') + '</textarea></div>',
+
+        '<div class="form-field full-col">' + label('Images')
+          + '<div class="image-grid" id="ep_images_grid"></div>'
+          + '<div class="image-dropzone" id="ep_dropzone">Click or drop images here — WebP, JPEG, or PNG, max 5MB each</div>'
+          + '<input type="file" id="ep_file_input" accept="image/webp,image/jpeg,image/png" multiple style="display:none">'
+          + '<p class="image-upload-status" id="ep_upload_status"></p>'
+          + '</div>',
+
+        field('Top Notes (comma-separated)', 'ep_top', 'input', (notes.top||[]).join(', ')),
+        field('Heart Notes',   'ep_heart', 'input', (notes.heart||[]).join(', ')),
+        field('Base Notes',    'ep_base',  'input', (notes.base||[]).join(', ')),
+        field('Price (₹)', 'ep_price', 'input', (p.price/100)),
+        field('Original Price (₹)', 'ep_orig', 'input', p.original_price ? (p.original_price/100) : ''),
+        field('Stock',    'ep_stock',    'input', p.stock),
+        field('Volume ml','ep_volume',   'input', p.volume_ml || 50),
+        '<p class="inline-error full-col" id="ep_error" role="alert" style="display:none;"></p>',
+        '<div class="full-col" style="display:flex;gap:12px;margin-top:8px;">',
+        '<button class="action-btn" id="ep_submit" onclick="saveProduct(\'' + p.id + '\')" type="button">Save Changes</button>',
+        '</div>',
+        '</div>',
+      ].join('');
+      openModal();
+      renderImageGrid();
+      initImageUpload();
+    });
+  };
+
+  function renderImageGrid() {
+    var grid = document.getElementById('ep_images_grid');
+    if (!grid || !editingProduct) return;
+
+    var urls = editingProduct.image_urls;
+
+    if (urls.length === 0) {
+      grid.innerHTML = '<p style="font-family:var(--font-body);font-weight:200;font-size:11px;letter-spacing:0.08em;color:var(--mid-grey);grid-column:1/-1;">No images yet — the storefront will show an elegant placeholder until images are added.</p>';
+      return;
+    }
+
+    var html = '';
+    urls.forEach(function (url, i) {
+      html += '<div class="image-thumb">'
+            + (i === 0 ? '<span class="image-thumb__cover">Cover</span>' : '')
+            + '<img src="' + escHtml(url) + '" alt="" loading="lazy">'
+            + '<span class="image-thumb__remove" onclick="removeProductImage(' + i + ')" title="Remove">✕</span>'
+            + '<div class="image-thumb__move">'
+            + '  <button type="button" onclick="moveProductImage(' + i + ',-1)"' + (i === 0 ? ' disabled' : '') + ' title="Move left">←</button>'
+            + '  <button type="button" onclick="moveProductImage(' + i + ',1)"' + (i === urls.length - 1 ? ' disabled' : '') + ' title="Move right">→</button>'
+            + '</div>'
+            + '</div>';
+    });
+    grid.innerHTML = html;
+  }
+
+  function persistImageUrls() {
+    if (!editingProduct) return Promise.resolve();
+    return vyraineDB.from('products').update({ image_urls: editingProduct.image_urls }).eq('id', editingProduct.id);
+  }
+
+  function storagePathFromUrl(url) {
+    var marker = '/product-images/';
+    var idx = url.indexOf(marker);
+    return idx === -1 ? null : url.slice(idx + marker.length);
+  }
+
+  window.removeProductImage = function (index) {
+    if (!editingProduct) return;
+    var url = editingProduct.image_urls[index];
+    editingProduct.image_urls.splice(index, 1);
+    renderImageGrid();
+    persistImageUrls().then(function () {
+      var path = storagePathFromUrl(url);
+      if (path) vyraineDB.storage.from('product-images').remove([path]).then(function () {});
+    });
+  };
+
+  window.moveProductImage = function (index, direction) {
+    if (!editingProduct) return;
+    var arr = editingProduct.image_urls;
+    var newIndex = index + direction;
+    if (newIndex < 0 || newIndex >= arr.length) return;
+    var tmp = arr[index];
+    arr[index] = arr[newIndex];
+    arr[newIndex] = tmp;
+    renderImageGrid();
+    persistImageUrls();
+  };
+
+  function initImageUpload() {
+    var dropzone  = document.getElementById('ep_dropzone');
+    var fileInput = document.getElementById('ep_file_input');
+    if (!dropzone || !fileInput) return;
+
+    dropzone.addEventListener('click', function () { fileInput.click(); });
+
+    fileInput.addEventListener('change', function () {
+      handleImageFiles(fileInput.files);
+      fileInput.value = '';
+    });
+
+    dropzone.addEventListener('dragover', function (e) {
+      e.preventDefault();
+      dropzone.classList.add('dragover');
+    });
+    dropzone.addEventListener('dragleave', function () {
+      dropzone.classList.remove('dragover');
+    });
+    dropzone.addEventListener('drop', function (e) {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      handleImageFiles(e.dataTransfer.files);
+    });
+  }
+
+  // ── Client-side image compression ──────────────────────────────
+  // Resizes any image wider than MAX_DIMENSION and re-encodes as WebP
+  // at sensible quality before it ever leaves the browser. This keeps
+  // storefront load times fast even if the admin uploads a large
+  // photo straight from a phone or DSLR.
+  function compressImage(file) {
+    var MAX_DIMENSION = 1800; // px, longest edge
+    var QUALITY       = 0.82;
+
+    return new Promise(function (resolve) {
+      // Skip compression for already-small files — not worth the CPU cost
+      if (file.size < 300 * 1024) { resolve(file); return; }
+
+      var img = new Image();
+      var reader = new FileReader();
+
+      reader.onload = function (e) {
+        img.onload = function () {
+          var w = img.width, h = img.height;
+          if (w > MAX_DIMENSION || h > MAX_DIMENSION) {
+            if (w > h) { h = Math.round(h * (MAX_DIMENSION / w)); w = MAX_DIMENSION; }
+            else       { w = Math.round(w * (MAX_DIMENSION / h)); h = MAX_DIMENSION; }
+          }
+
+          var canvas = document.createElement('canvas');
+          canvas.width  = w;
+          canvas.height = h;
+          var ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+
+          canvas.toBlob(function (blob) {
+            if (!blob || blob.size >= file.size) {
+              // Compression didn't help (rare, e.g. already-optimized WebP) — keep original
+              resolve(file);
+              return;
+            }
+            var newName = file.name.replace(/\.[^.]+$/, '') + '.webp';
+            resolve(new File([blob], newName, { type: 'image/webp' }));
+          }, 'image/webp', QUALITY);
+        };
+        img.onerror = function () { resolve(file); }; // fall back to original on any decode error
+        img.src = e.target.result;
+      };
+      reader.onerror = function () { resolve(file); };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function handleImageFiles(fileList) {
+    if (!editingProduct || !fileList || fileList.length === 0) return;
+
+    var ALLOWED  = ['image/webp', 'image/jpeg', 'image/png'];
+    var MAX_SIZE = 5 * 1024 * 1024; // 5MB — matches Storage bucket limit
+    var statusEl = document.getElementById('ep_upload_status');
+
+    var valid    = [];
+    var rejected = [];
+
+    Array.prototype.forEach.call(fileList, function (f) {
+      if (ALLOWED.indexOf(f.type) === -1) { rejected.push(f.name + ' (unsupported type)'); return; }
+      if (f.size > MAX_SIZE)               { rejected.push(f.name + ' (over 5MB)'); return; }
+      valid.push(f);
+    });
+
+    if (rejected.length) {
+      statusEl.textContent = 'Skipped: ' + rejected.join(', ');
+      statusEl.style.color = '#c47a7a';
+    }
+    if (valid.length === 0) return;
+
+    statusEl.textContent = 'Optimizing ' + valid.length + ' image' + (valid.length > 1 ? 's' : '') + '…';
+    statusEl.style.color = 'var(--mid-grey)';
+
+    var productId = editingProduct.id;
+
+    var uploads = valid.map(function (file) {
+      return compressImage(file).then(function (compressedFile) {
+        statusEl.textContent = 'Uploading ' + valid.length + ' image' + (valid.length > 1 ? 's' : '') + '…';
+        var ext  = (compressedFile.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+        var path = productId + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
+
+        return vyraineDB.storage.from('product-images')
+          .upload(path, compressedFile, { cacheControl: '3600', upsert: false })
+          .then(function (res) {
+            if (res.error) throw new Error(file.name + ': ' + res.error.message);
+            var pub = vyraineDB.storage.from('product-images').getPublicUrl(path);
+            return pub.data.publicUrl;
+          });
+      });
+    });
+
+    Promise.allSettled(uploads).then(function (results) {
+      var added  = 0;
+      var errors = [];
+
+      results.forEach(function (r) {
+        if (r.status === 'fulfilled') {
+          editingProduct.image_urls.push(r.value);
+          added++;
+        } else {
+          errors.push(r.reason && r.reason.message ? r.reason.message : 'Upload failed');
+        }
+      });
+
+      if (added > 0) {
+        renderImageGrid();
+        persistImageUrls();
+      }
+
+      if (errors.length) {
+        statusEl.textContent = errors.join(' · ');
+        statusEl.style.color = '#c47a7a';
+      } else {
+        statusEl.textContent = added + ' image' + (added > 1 ? 's' : '') + ' uploaded.';
+        statusEl.style.color = 'var(--cold-gold)';
+      }
+    });
+  }
+
+  window.saveProduct = function (id) {
+    var parseCsv = function (v) { return v.split(',').map(function(s){return s.trim();}).filter(Boolean); };
+    var errorEl  = document.getElementById('ep_error');
+    var submitBtn = document.getElementById('ep_submit');
+    if (errorEl) errorEl.style.display = 'none';
+
+    var payload = {
+      name:         document.getElementById('ep_name').value.trim(),
+      slug:         document.getElementById('ep_slug').value.trim(),
+      tagline:      document.getElementById('ep_tagline').value.trim(),
+      gender:       document.getElementById('ep_gender').value,
+      story:        document.getElementById('ep_story').value.trim(),
+      scent_notes:  { top: parseCsv(document.getElementById('ep_top').value), heart: parseCsv(document.getElementById('ep_heart').value), base: parseCsv(document.getElementById('ep_base').value) },
+      price:        Math.round(parseFloat(document.getElementById('ep_price').value) * 100) || 0,
+      original_price: document.getElementById('ep_orig').value ? Math.round(parseFloat(document.getElementById('ep_orig').value) * 100) : null,
+      stock:        parseInt(document.getElementById('ep_stock').value, 10) || 0,
+      volume_ml:    parseInt(document.getElementById('ep_volume').value, 10) || 50,
+    };
+
+    function showSaveError(msg) {
+      if (errorEl) { errorEl.textContent = msg; errorEl.style.display = 'block'; }
+      if (submitBtn) { submitBtn.textContent = 'Save Changes'; submitBtn.disabled = false; }
+    }
+
+    if (!payload.name) { showSaveError('Product name is required.'); return; }
+    if (!payload.slug) { showSaveError('Slug is required.'); return; }
+    if (!/^[a-z0-9-]+$/.test(payload.slug)) {
+      showSaveError('Slug can only contain lowercase letters, numbers, and hyphens.');
+      return;
+    }
+    if (payload.price <= 0) { showSaveError('Price must be greater than 0.'); return; }
+
+    if (submitBtn) { submitBtn.textContent = 'Saving…'; submitBtn.disabled = true; }
+
+    vyraineDB.from('products').update(payload).eq('id', id).then(function (res) {
+      if (res.error) {
+        showSaveError(
+          res.error.message && res.error.message.indexOf('duplicate') !== -1
+            ? 'A product with this slug already exists.'
+            : 'Save failed: ' + res.error.message
+        );
+        return;
+      }
+      closeModal();
+      loadProducts();
+    });
+  };
+
+  document.getElementById('addProductBtn').addEventListener('click', function () {
+    document.getElementById('modalTitle').textContent = 'Add Product';
+    document.getElementById('modalBody').innerHTML = [
+      '<div class="product-edit-form">',
+      field('Name',     'np_name',    'input', ''),
+      field('Slug',     'np_slug',    'input', ''),
+      field('Tagline',  'np_tagline', 'input', ''),
+      field('Gender',   'np_gender',  'select:feminine,unisex,masculine', 'feminine'),
+      '<div class="form-field full-col">' + label('Story') + '<textarea class="form-textarea" id="np_story" rows="4"></textarea></div>',
+      field('Top Notes',   'np_top',   'input', ''),
+      field('Heart Notes', 'np_heart', 'input', ''),
+      field('Base Notes',  'np_base',  'input', ''),
+      field('Price (₹)', 'np_price', 'input', ''),
+      field('Original Price (₹)', 'np_orig', 'input', ''),
+      field('Stock',     'np_stock',  'input', '0'),
+      field('Volume ml', 'np_volume', 'input', '50'),
+      '<p class="inline-error full-col" id="np_error" role="alert" style="display:none;"></p>',
+      '<div class="full-col" style="display:flex;gap:12px;margin-top:8px;">',
+      '<button class="action-btn" id="np_submit" onclick="createProduct()" type="button">Create Product</button>',
+      '</div>',
+      '</div>',
+    ].join('');
+    openModal();
+  });
+
+  function showCreateProductError(msg) {
+    var el = document.getElementById('np_error');
+    if (!el) return;
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+
+  window.createProduct = function () {
+    var parseCsv = function (v) { return v.split(',').map(function(s){return s.trim();}).filter(Boolean); };
+    var errorEl  = document.getElementById('np_error');
+    var submitBtn = document.getElementById('np_submit');
+    if (errorEl) errorEl.style.display = 'none';
+
+    var payload = {
+      name:          document.getElementById('np_name').value.trim(),
+      slug:          document.getElementById('np_slug').value.trim().toLowerCase().replace(/\s+/g,'-'),
+      tagline:       document.getElementById('np_tagline').value.trim(),
+      gender:        document.getElementById('np_gender').value,
+      story:         document.getElementById('np_story').value.trim(),
+      scent_notes:   { top: parseCsv(document.getElementById('np_top').value), heart: parseCsv(document.getElementById('np_heart').value), base: parseCsv(document.getElementById('np_base').value) },
+      price:         Math.round(parseFloat(document.getElementById('np_price').value) * 100) || 0,
+      original_price: document.getElementById('np_orig').value ? Math.round(parseFloat(document.getElementById('np_orig').value) * 100) : null,
+      stock:         parseInt(document.getElementById('np_stock').value, 10) || 0,
+      volume_ml:     parseInt(document.getElementById('np_volume').value, 10) || 50,
+      is_active:     true,
+    };
+
+    if (!payload.name)  { showCreateProductError('Product name is required.'); return; }
+    if (!payload.slug)  { showCreateProductError('Slug is required.'); return; }
+    if (!/^[a-z0-9-]+$/.test(payload.slug)) {
+      showCreateProductError('Slug can only contain lowercase letters, numbers, and hyphens.');
+      return;
+    }
+    if (payload.price <= 0) { showCreateProductError('Price must be greater than 0.'); return; }
+
+    submitBtn.textContent = 'Checking…';
+    submitBtn.disabled = true;
+
+    // Pre-check slug uniqueness for a friendly inline message rather than
+    // surfacing a raw Postgres unique-constraint error after the insert fails.
+    vyraineDB.from('products').select('id').eq('slug', payload.slug).maybeSingle().then(function (checkRes) {
+      if (checkRes.data) {
+        submitBtn.textContent = 'Create Product';
+        submitBtn.disabled = false;
+        showCreateProductError('A product with this slug already exists. Please choose a different one.');
+        return;
+      }
+
+      submitBtn.textContent = 'Creating…';
+
+      vyraineDB.from('products').insert(payload).select('id').single().then(function (res) {
+        submitBtn.textContent = 'Create Product';
+        submitBtn.disabled = false;
+
+        if (res.error) {
+          showCreateProductError('Could not create product: ' + res.error.message);
+          return;
+        }
+        loadProducts();
+        // Drop straight into the edit view so images can be added right away
+        editProduct(res.data.id);
+      });
+    });
+  };
+
+  // ── CUSTOMERS TAB ─────────────────────────────────────────────
+  function loadCustomers() {
+    var search = document.getElementById('customerSearch').value.trim();
+    var query  = vyraineDB.from('customers').select('*, orders(total, status)').order('created_at', { ascending: false });
+    if (search) query = query.or('name.ilike.%' + search + '%,email.ilike.%' + search + '%');
+
+    query.then(function (res) {
+      var customers = (res.data || []).map(function (c) {
+        var paidOrders = (c.orders || []).filter(function (o) { return o.status === 'paid'; });
+        c._orderCount = paidOrders.length;
+        c._totalSpent = paidOrders.reduce(function (s, o) { return s + o.total; }, 0);
+        return c;
+      });
+
+      var html = '';
+      customers.forEach(function (c) {
+        var joined = c.created_at ? new Date(c.created_at).toLocaleDateString('en-IN') : '—';
+        html += '<tr onclick="showCustomerOrders(\'' + c.id + '\',\'' + escHtml(c.name || '') + '\')" style="cursor:pointer;">'
+              + '<td>' + escHtml(c.name || '—') + '</td>'
+              + '<td>' + escHtml(c.email) + '</td>'
+              + '<td>' + escHtml(c.phone || '—') + '</td>'
+              + '<td>' + c._orderCount + '</td>'
+              + '<td style="color:var(--cold-gold);">' + formatPrice(c._totalSpent) + '</td>'
+              + '<td style="color:var(--mid-grey);">' + joined + '</td>'
+              + '</tr>';
+      });
+      document.getElementById('customersBody').innerHTML = html || '<tr><td colspan="6" style="color:var(--mid-grey);text-align:center;padding:24px;">No customers found.</td></tr>';
+    });
+  }
+
+  window.showCustomerOrders = function (customerId, name) {
+    vyraineDB.from('orders').select('id, total, status, created_at').eq('customer_id', customerId).order('created_at',{ascending:false}).then(function (res) {
+      var orders = res.data || [];
+      var html = '<p style="font-family:var(--font-body);font-weight:200;font-size:11px;letter-spacing:0.12em;color:var(--mid-grey);margin-bottom:16px;">' + orders.length + ' order' + (orders.length !== 1 ? 's' : '') + '</p>';
+      orders.forEach(function (o) {
+        html += '<div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid rgba(245,240,232,0.05);">'
+              + '<span style="font-family:var(--font-body);font-size:12px;color:var(--ivory);">#' + o.id.slice(-8).toUpperCase() + ' &nbsp;·&nbsp; <span class="badge badge-' + o.status + '">' + o.status + '</span></span>'
+              + '<span style="font-family:var(--font-body);font-size:12px;color:var(--cold-gold);">' + formatPrice(o.total) + '</span>'
+              + '</div>';
+      });
+      document.getElementById('modalTitle').textContent = name || 'Customer';
+      document.getElementById('modalBody').innerHTML = html || '<p style="color:var(--mid-grey);">No orders.</p>';
+      openModal();
+    });
+  };
+
+  document.getElementById('customerSearch').addEventListener('input', debounce(loadCustomers, 350));
+
+  // ── DISCOUNTS TAB ─────────────────────────────────────────────
+  function loadDiscounts() {
+    vyraineDB.from('discounts').select('*').order('created_at',{ascending:false}).then(function (res) {
+      renderDiscountsTable(res.data || []);
+    });
+  }
+
+  function renderDiscountsTable(discounts) {
+    var html = '';
+    discounts.forEach(function (d) {
+      var valStr  = d.type === 'percentage' ? d.value + '%' : formatPrice(d.value);
+      var expStr  = d.expires_at ? new Date(d.expires_at).toLocaleDateString('en-IN') : '∞';
+      var usesStr = d.uses + (d.max_uses ? ' / ' + d.max_uses : '');
+      html += '<tr>'
+            + '<td style="letter-spacing:0.12em;font-weight:300;">' + escHtml(d.code) + '</td>'
+            + '<td style="color:var(--mid-grey);">' + d.type + '</td>'
+            + '<td style="color:var(--cold-gold);">' + valStr + '</td>'
+            + '<td>' + formatPrice(d.min_order) + '</td>'
+            + '<td>' + usesStr + '</td>'
+            + '<td style="color:var(--mid-grey);">' + expStr + '</td>'
+            + '<td><label class="toggle"><input type="checkbox"' + (d.is_active ? ' checked' : '') + ' onchange="toggleDiscount(\'' + d.id + '\',this.checked)"><span class="toggle-slider"></span></label></td>'
+            + '<td><button class="action-btn danger" onclick="deleteDiscount(\'' + d.id + '\')" type="button">Delete</button></td>'
+            + '</tr>';
+    });
+    document.getElementById('discountsBody').innerHTML = html || '<tr><td colspan="8" style="color:var(--mid-grey);text-align:center;padding:24px;">No discount codes.</td></tr>';
+  }
+
+  window.toggleDiscount = function (id, active) {
+    vyraineDB.from('discounts').update({ is_active: active }).eq('id', id).then(function () {});
+  };
+
+  window.deleteDiscount = function (id) {
+    if (!confirm('Delete this discount code? This cannot be undone.')) return;
+    vyraineDB.from('discounts').delete().eq('id', id).then(function () { loadDiscounts(); });
+  };
+
+  document.getElementById('createDiscountBtn').addEventListener('click', function () {
+    var code     = document.getElementById('dcCode').value.trim().toUpperCase();
+    var type     = document.getElementById('dcType').value;
+    var value    = parseInt(document.getElementById('dcValue').value, 10);
+    var minOrder = parseInt(document.getElementById('dcMin').value, 10) || 0;
+    var maxUses  = parseInt(document.getElementById('dcMaxUses').value, 10) || null;
+    var expiry   = document.getElementById('dcExpiry').value || null;
+    var errEl    = document.getElementById('dcError');
+
+    errEl.textContent = '';
+    errEl.classList.remove('inline-error--visible');
+
+    if (!code)          { errEl.textContent = 'Code is required.'; errEl.classList.add('inline-error--visible'); return; }
+    if (!value || value < 1) { errEl.textContent = 'Value must be at least 1.'; errEl.classList.add('inline-error--visible'); return; }
+
+    vyraineDB.from('discounts').insert({
+      code: code, type: type, value: (type === 'fixed' ? value * 100 : value),
+      min_order: minOrder * 100,  // convert to paise
+      max_uses: maxUses, uses: 0,
+      is_active: true,
+      expires_at: expiry ? new Date(expiry).toISOString() : null,
+    }).then(function (res) {
+      if (res.error) {
+        errEl.textContent = res.error.message.includes('unique') ? 'Code already exists.' : res.error.message;
+        errEl.classList.add('inline-error--visible');
+        return;
+      }
+      // Reset form
+      ['dcCode','dcValue','dcMaxUses','dcExpiry'].forEach(function(id){ document.getElementById(id).value=''; });
+      document.getElementById('dcMin').value = '0';
+      loadDiscounts();
+    });
+  });
+
+  // ── REVIEWS TAB ───────────────────────────────────────────────
+  function loadReviews() {
+    var filter = document.getElementById('reviewStatusFilter').value;
+    var query  = vyraineDB.from('reviews').select('*, products(name)').order('created_at',{ascending:false});
+    if (filter === 'pending')  query = query.eq('is_approved', false);
+    if (filter === 'approved') query = query.eq('is_approved', true);
+
+    query.then(function (res) {
+      var reviews = res.data || [];
+      var html = '';
+      reviews.forEach(function (r) {
+        var productName = r.products ? r.products.name : '—';
+        var date        = new Date(r.created_at).toLocaleDateString('en-IN');
+        html += '<tr>'
+              + '<td>' + escHtml(productName) + '</td>'
+              + '<td>' + escHtml(r.customer_name) + '</td>'
+              + '<td style="color:var(--cold-gold);">' + r.rating + ' / 5</td>'
+              + '<td style="max-width:280px;"><span style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">' + escHtml(r.body) + '</span></td>'
+              + '<td style="color:var(--mid-grey);white-space:nowrap;">' + date + '</td>'
+              + '<td>' + (r.is_approved ? '<span class="badge badge-paid">Approved</span>' : '<span class="badge badge-pending">Pending</span>') + '</td>'
+              + '<td style="white-space:nowrap;">'
+              + (!r.is_approved ? '<button class="action-btn approve" onclick="approveReview(\'' + r.id + '\')" type="button">Approve</button> ' : '')
+              + '<button class="action-btn danger" onclick="deleteReview(\'' + r.id + '\')" type="button">Delete</button>'
+              + '</td>'
+              + '</tr>';
+      });
+      document.getElementById('reviewsBody').innerHTML = html || '<tr><td colspan="7" style="color:var(--mid-grey);text-align:center;padding:24px;">No reviews.</td></tr>';
+    });
+  }
+
+  window.approveReview = function (id) {
+    vyraineDB.from('reviews').update({ is_approved: true }).eq('id', id).then(function () { loadReviews(); });
+  };
+
+  window.deleteReview = function (id) {
+    if (!confirm('Delete this review? This cannot be undone.')) return;
+    vyraineDB.from('reviews').delete().eq('id', id).then(function () { loadReviews(); });
+  };
+
+  document.getElementById('reviewStatusFilter').addEventListener('change', loadReviews);
+
+  // ── MODAL ─────────────────────────────────────────────────────
+  function openModal()  { document.getElementById('modalOverlay').classList.add('open'); }
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+    editingProduct = null;
+  }
+
+  document.getElementById('modalClose').addEventListener('click', closeModal);
+  document.getElementById('modalOverlay').addEventListener('click', function (e) {
+    if (e.target === this) closeModal();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeModal();
+  });
+
+  // ── UTILITIES ─────────────────────────────────────────────────
+  function escHtml(str) {
+    var d = document.createElement('div');
+    d.appendChild(document.createTextNode(String(str || '')));
+    return d.innerHTML;
+  }
+
+  function debounce(fn, ms) {
+    var timer;
+    return function () {
+      clearTimeout(timer);
+      timer = setTimeout(fn, ms);
+    };
+  }
+
+  function downloadCSV(rows, filename) {
+    var csv = rows.map(function (row) {
+      return row.map(function (cell) {
+        var s = String(cell).replace(/"/g, '""');
+        return '"' + s + '"';
+      }).join(',');
+    }).join('\n');
+    var blob = new Blob([csv], { type: 'text/csv' });
+    var a    = document.createElement('a');
+    a.href   = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  function field(labelText, id, type, value) {
+    if (type.startsWith('select:')) {
+      var options = type.replace('select:','').split(',');
+      return '<div class="form-field">' + label(labelText)
+           + '<select class="form-select" id="' + id + '">'
+           + options.map(function(o){ return '<option value="'+o+'"'+(o===value?' selected':'')+'>'+o+'</option>'; }).join('')
+           + '</select></div>';
+    }
+    return '<div class="form-field">' + label(labelText)
+         + '<input class="form-input" id="' + id + '" type="text" value="' + escHtml(value) + '"></div>';
+  }
+
+  function label(text) {
+    return '<label class="form-label">' + escHtml(text) + '</label>';
+  }
+
+  // ── SETTINGS TAB ─────────────────────────────────────────────
+  var SETTING_KEYS = [
+    'instagram_handle','instagram_url','contact_email',
+    'whatsapp_number','address','footer_tagline','return_policy'
+  ];
+
+  function loadSettings() {
+    // Load settings values into form
+    vyraineDB.from('site_settings').select('key,value').then(function (res) {
+      if (res.error) return;
+      var map = {};
+      (res.data || []).forEach(function (row) { map[row.key] = row.value; });
+      SETTING_KEYS.forEach(function (key) {
+        var el = document.getElementById('setting_' + key);
+        if (el && map[key] !== undefined) el.value = map[key];
+      });
+    });
+
+    // Load subscribers
+    vyraineDB.from('email_subscribers').select('*').order('created_at', { ascending: false }).then(function (res) {
+      var subs = res.data || [];
+      var html = '';
+      subs.forEach(function (s) {
+        html += '<tr>'
+              + '<td>' + escHtml(s.email) + '</td>'
+              + '<td style="color:var(--mid-grey);">' + escHtml(s.source || 'website') + '</td>'
+              + '<td style="color:var(--mid-grey);white-space:nowrap;">' + new Date(s.created_at).toLocaleDateString('en-IN') + '</td>'
+              + '</tr>';
+      });
+      document.getElementById('subscribersBody').innerHTML = html
+        || '<tr><td colspan="3" style="color:var(--mid-grey);text-align:center;padding:24px;">No subscribers yet.</td></tr>';
+    });
+
+    // Save button
+    document.getElementById('saveSettingsBtn').onclick = function () {
+      var btn    = this;
+      var msgEl  = document.getElementById('settingsSaveMsg');
+      var upserts = SETTING_KEYS.map(function (key) {
+        var el = document.getElementById('setting_' + key);
+        return { key: key, value: el ? el.value.trim() : '' };
+      });
+
+      btn.textContent = 'Saving…';
+      btn.disabled    = true;
+
+      vyraineDB.from('site_settings').upsert(upserts, { onConflict: 'key' }).then(function (res) {
+        btn.disabled    = false;
+        if (res.error) {
+          btn.textContent = 'Error — try again';
+          msgEl.textContent = res.error.message;
+        } else {
+          btn.textContent   = 'Saved ✓';
+          msgEl.textContent = 'Changes live on all pages within 1 hour.';
+          // Invalidate client-side cache
+          try { localStorage.removeItem('vyr_settings_v1'); } catch (e) {}
+          setTimeout(function () { btn.textContent = 'Save Settings'; msgEl.textContent = ''; }, 3000);
+        }
+      });
+    };
+
+    // Export subscribers CSV
+    document.getElementById('exportSubsBtn').onclick = function () {
+      vyraineDB.from('email_subscribers').select('*').order('created_at', { ascending: false }).then(function (res) {
+        var rows = [['Email', 'Source', 'Date']];
+        (res.data || []).forEach(function (s) {
+          rows.push([s.email, s.source || 'website', new Date(s.created_at).toLocaleDateString('en-IN')]);
+        });
+        downloadCSV(rows, 'vyraine-subscribers.csv');
+      });
+    };
+  }
+
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Collection — Vyraine</title>
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@200;300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/vyraine.css">
+  <link rel="stylesheet" href="/css/polish.css">
+</head>
+
+<body>
+
+<nav class="nav" id="nav" role="navigation" aria-label="Main navigation">
+  <a class="nav__wordmark" href="/index.html">VYRAINE</a>
+  <ul class="nav__links" role="list">
+    <li><a href="/about.html">The House</a></li>
+    <li><a href="/ritual.html">The Ritual</a></li>
+    <li><a href="/index.html#collection">Collections</a></li>
+  </ul>
+  <div class="nav__actions">
+    <a class="nav__cart" href="/cart.html" aria-label="View cart">
+      <span class="nav__cart-label">Bag</span>
+      <span class="nav__cart-badge" aria-label="items in cart"></span>
+    </a>
+    <button class="nav__hamburger" id="navHamburger" type="button" aria-label="Open menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<div class="nav-overlay" id="navOverlay" role="dialog" aria-modal="true" aria-label="Navigation menu">
+  <div class="nav-overlay__top">
+    <a class="nav-overlay__wordmark" href="/index.html" tabindex="-1">VYRAINE</a>
+    <button class="nav-overlay__close" id="navClose" type="button" aria-label="Close menu">✕</button>
+  </div>
+  <ul class="nav-overlay__links" role="list">
+    <li style="--i:0"><a href="/about.html"><span class="nav-overlay__index">01</span>The House</a></li>
+    <li style="--i:1"><a href="/ritual.html"><span class="nav-overlay__index">02</span>The Ritual</a></li>
+    <li style="--i:2"><a href="/index.html#collection"><span class="nav-overlay__index">03</span>Collections</a></li>
+    <li style="--i:3"><a href="/cart.html"><span class="nav-overlay__index">04</span>Cart</a></li>
+  </ul>
+  <div class="nav-overlay__bottom">
+    <p class="nav-overlay__tagline">Imported oils · IFRA-certified · Made in India</p>
+    <a class="nav-overlay__social" href="https://www.instagram.com/vyraine.luxe" data-setting="instagram-href" target="_blank" rel="noopener noreferrer">@vyraine.luxe</a>
+  </div>
+</div>
+
+
+<main class="cart-page" id="MainContent">
+
+  <h1 class="cart-page__title" data-split>Your Collection</h1>
+
+  <!-- EMPTY STATE -->
+  <div class="cart-empty" id="cartEmptyState" style="display:none">
+    <p class="cart-empty__text"><em>Your collection awaits.</em></p>
+  </div>
+
+  <!-- CART CONTENT -->
+  <div id="cartContent" style="display:none">
+
+    <!-- Line items -->
+    <div id="cartLines" aria-label="Cart items" aria-live="polite"></div>
+
+    <!-- Summary -->
+    <div class="cart-summary">
+
+      <!-- Discount code -->
+      <div class="discount-row">
+        <input
+          class="discount-input"
+          id="discountInput"
+          type="text"
+          placeholder="DISCOUNT CODE"
+          autocomplete="off"
+          spellcheck="false"
+          maxlength="32"
+          aria-label="Discount code"
+        >
+        <button class="discount-apply" id="discountApply" type="button">Apply</button>
+      </div>
+      <p class="discount-feedback" id="discountFeedback" role="alert" aria-live="polite"></p>
+
+      <!-- Subtotal -->
+      <div class="summary-line">
+        <span class="summary-line__label">Subtotal</span>
+        <span class="summary-line__value" id="summarySubtotal"></span>
+      </div>
+
+      <!-- Discount (hidden until applied) -->
+      <div class="summary-line summary-line--discount" id="discountLine" style="display:none">
+        <span class="summary-line__label" id="discountLabel">Discount</span>
+        <span class="summary-line__value" id="summaryDiscount"></span>
+      </div>
+
+      <!-- Shipping -->
+      <div class="summary-line">
+        <span class="summary-line__label">Shipping</span>
+        <span class="summary-line__value" style="color:var(--cold-gold);font-size:11px;letter-spacing:0.12em;text-transform:uppercase;">Complimentary</span>
+      </div>
+
+      <!-- Total -->
+      <div class="summary-line summary-line--total">
+        <span class="summary-line__label">Total</span>
+        <span class="summary-line__value" id="summaryTotal"></span>
+      </div>
+
+      <a class="btn btn--solid" id="proceedBtn" href="/checkout.html">Proceed to Checkout →</a>
+
+    </div>
+
+  </div><!-- /cartContent -->
+
+</main>
+
+
+<footer class="footer">
+  <div class="footer__grid">
+    <div>
+      <a class="footer__wordmark" href="/index.html">VYRAINE</a>
+      <p class="footer__tagline">Luxury Indian Fragrance.<br>Imported oils. IFRA-certified. Made in India.</p>
+    </div>
+    <div>
+      <span class="footer__col-label">Explore</span>
+      <ul class="footer__links" role="list">
+        <li><a href="/about.html">The House</a></li>
+        <li><a href="/ritual.html">The Ritual</a></li>
+        <li><a href="/products/fleur-dor">Fleur D'Or</a></li>
+        <li><a href="/products/vyraine-91">Vyraine 91</a></li>
+      </ul>
+    </div>
+    <div>
+      <span class="footer__col-label">Connect</span>
+      <a class="footer__instagram" href="https://www.instagram.com/vyraine.luxe" data-setting="instagram-href" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+        @vyraine.luxe
+      </a>
+    </div>
+  </div>
+  <div class="footer__bottom">
+    <p class="footer__copyright">© 2026 Vyraine. All rights reserved.</p>
+    <div class="footer__secure">
+      <span class="footer__secure-item">
+        <svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="1.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        Secure Checkout
+      </span>
+      <span class="footer__secure-item">
+        <svg viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+        IFRA-Certified
+      </span>
+    </div>
+  </div>
+</footer>
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="/js/supabase-config.js"></script>
+<script src="/js/nav.js"></script>
+<script src="/js/settings.js"></script>
+<script src="/js/crosssell.js"></script>
+<script src="/js/polish.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var appliedDiscount  = null; // { code, discount_amount, type, value }
+
+  // ── Render ────────────────────────────────────────────────────
+  function renderCart() {
+    var cart = getCart();
+
+    if (cart.length === 0) {
+      document.getElementById('cartEmptyState').style.display = 'flex';
+      document.getElementById('cartContent').style.display    = 'none';
+      appliedDiscount = null;
+      return;
+    }
+
+    document.getElementById('cartEmptyState').style.display = 'none';
+    document.getElementById('cartContent').style.display    = 'block';
+
+    // Line items
+    var html = '';
+    cart.forEach(function (item) {
+      var lineTotal = item.price * item.quantity;
+      var imgHtml   = item.image
+        ? '<img src="' + escHtml(item.image) + '" alt="' + escHtml(item.name) + '" width="80" height="80" loading="lazy">'
+        : '';
+
+      html += '<div class="cart-line" data-id="' + escHtml(item.product_id) + '">'
+            + '  <div class="cart-line__image img-slot">' + imgHtml + '</div>'
+            + '  <div>'
+            + '    <p class="cart-line__name">' + escHtml(item.name) + '</p>'
+            + '    <p class="cart-line__volume">50 ml</p>'
+            + '    <div class="cart-line__qty">'
+            + '      <button class="qty-btn qty-dec" data-id="' + escHtml(item.product_id) + '" type="button" aria-label="Decrease">−</button>'
+            + '      <span class="qty-display">' + item.quantity + '</span>'
+            + '      <button class="qty-btn qty-inc" data-id="' + escHtml(item.product_id) + '" type="button" aria-label="Increase">+</button>'
+            + '    </div>'
+            + '    <button class="cart-line__remove" data-id="' + escHtml(item.product_id) + '" type="button">Remove</button>'
+            + '  </div>'
+            + '  <p class="cart-line__total">' + formatPrice(lineTotal) + '</p>'
+            + '</div>';
+    });
+
+    document.getElementById('cartLines').innerHTML = html;
+
+    // Qty / remove listeners
+    document.querySelectorAll('.qty-dec').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var item = getCart().find(function (c) { return c.product_id === this.dataset.id; }, btn);
+        if (item) {
+          updateCartQuantity(item.product_id, item.quantity - 1);
+          if (appliedDiscount) reapplyDiscount();
+          renderCart();
+          updateSummary();
+        }
+      });
+    });
+
+    document.querySelectorAll('.qty-inc').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var item = getCart().find(function (c) { return c.product_id === this.dataset.id; }, btn);
+        if (item) {
+          updateCartQuantity(item.product_id, item.quantity + 1);
+          if (appliedDiscount) reapplyDiscount();
+          renderCart();
+          updateSummary();
+        }
+      });
+    });
+
+    document.querySelectorAll('.cart-line__remove').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        removeFromCart(btn.dataset.id);
+        appliedDiscount = null;
+        clearDiscountUI();
+        renderCart();
+        updateSummary();
+      });
+    });
+
+    updateSummary();
+  }
+
+  // ── Summary ───────────────────────────────────────────────────
+  function updateSummary() {
+    var subtotal = getCartTotal();
+    var discount = appliedDiscount ? appliedDiscount.discount_amount : 0;
+    var total    = Math.max(0, subtotal - discount);
+
+    document.getElementById('summarySubtotal').textContent = formatPrice(subtotal);
+    document.getElementById('summaryTotal').textContent    = formatPrice(total);
+
+    var discLine = document.getElementById('discountLine');
+    if (discount > 0) {
+      document.getElementById('summaryDiscount').textContent = '− ' + formatPrice(discount);
+      discLine.style.display = 'flex';
+    } else {
+      discLine.style.display = 'none';
+    }
+
+    // Store discount in sessionStorage for checkout page
+    if (appliedDiscount) {
+      sessionStorage.setItem('vyraine_discount', JSON.stringify(appliedDiscount));
+    } else {
+      sessionStorage.removeItem('vyraine_discount');
+    }
+  }
+
+  // ── Discount ──────────────────────────────────────────────────
+  document.getElementById('discountApply').addEventListener('click', function () {
+    var code = document.getElementById('discountInput').value.trim();
+    if (!code) return;
+    applyDiscount(code);
+  });
+
+  document.getElementById('discountInput').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') document.getElementById('discountApply').click();
+  });
+
+  function applyDiscount(code) {
+    var fb  = document.getElementById('discountFeedback');
+    var btn = document.getElementById('discountApply');
+    fb.textContent    = '';
+    fb.className      = 'discount-feedback';
+    btn.textContent   = '…';
+    btn.disabled      = true;
+
+    var subtotal = getCartTotal();
+    var normalizedCode = code.toUpperCase();
+
+    vyraineDB
+      .from('discounts')
+      .select('*')
+      .eq('code', normalizedCode)
+      .eq('is_active', true)
+      .maybeSingle()
+      .then(function (result) {
+        btn.textContent = 'Apply';
+        btn.disabled    = false;
+
+        var discount = result.data;
+
+        if (result.error || !discount) {
+          showInvalidDiscount('Invalid code.');
+          return;
+        }
+        if (discount.expires_at && new Date(discount.expires_at) < new Date()) {
+          showInvalidDiscount('This discount code has expired.');
+          return;
+        }
+        if (discount.max_uses != null && discount.uses >= discount.max_uses) {
+          showInvalidDiscount('This discount code has reached its usage limit.');
+          return;
+        }
+        if (subtotal < (discount.min_order || 0)) {
+          showInvalidDiscount('Minimum order of ' + formatPrice(discount.min_order) + ' required for this code.');
+          return;
+        }
+
+        var discountAmount = discount.type === 'percentage'
+          ? Math.round(subtotal * (discount.value / 100))
+          : Math.min(discount.value, subtotal);
+
+        appliedDiscount = {
+          code:            discount.code,
+          discount_amount: discountAmount,
+          type:            discount.type,
+          value:           discount.value,
+        };
+
+        var label = document.getElementById('discountLabel');
+        label.textContent = 'Discount (' + discount.code + ')';
+        fb.textContent    = 'Code applied.';
+        fb.className      = 'discount-feedback';
+        updateSummary();
+      })
+      .catch(function () {
+        btn.textContent = 'Apply';
+        btn.disabled    = false;
+        showInvalidDiscount('Could not validate. Please try again.');
+      });
+
+    function showInvalidDiscount(msg) {
+      fb.textContent  = msg;
+      fb.className    = 'discount-feedback error';
+      appliedDiscount = null;
+      clearDiscountUI();
+      updateSummary();
+    }
+  }
+
+  function reapplyDiscount() {
+    if (!appliedDiscount) return;
+    var subtotal = getCartTotal();
+    if (appliedDiscount.type === 'percentage') {
+      appliedDiscount.discount_amount = Math.round(subtotal * (appliedDiscount.value / 100));
+    } else {
+      appliedDiscount.discount_amount = Math.min(appliedDiscount.value, subtotal);
+    }
+  }
+
+  function clearDiscountUI() {
+    document.getElementById('discountFeedback').textContent = '';
+    document.getElementById('discountInput').value          = '';
+    sessionStorage.removeItem('vyraine_discount');
+  }
+
+  // ── Stock re-validation before checkout ────────────────────────
+  // Catches the case where a product's stock changed (e.g. sold out
+  // elsewhere) since it was added to this browser's localStorage cart.
+  document.getElementById('proceedBtn').addEventListener('click', function (e) {
+    e.preventDefault();
+    var cart = getCart();
+    if (cart.length === 0) return;
+
+    var btn = this;
+    var originalText = btn.textContent;
+    btn.textContent = 'Checking availability…';
+    btn.style.pointerEvents = 'none';
+
+    var ids = cart.map(function (c) { return c.product_id; });
+
+    vyraineDB
+      .from('products')
+      .select('id, name, stock, is_active')
+      .in('id', ids)
+      .then(function (result) {
+        btn.textContent = originalText;
+        btn.style.pointerEvents = '';
+
+        if (result.error) {
+          // Can't verify stock right now — fail open rather than blocking
+          // checkout entirely. There's no separate server-side check after
+          // this in the simplified (no Edge Function) flow, so this is the
+          // only stock guard in the path — acceptable for a small catalog.
+          window.location.href = 'checkout.html';
+          return;
+        }
+
+        var byId = {};
+        (result.data || []).forEach(function (p) { byId[p.id] = p; });
+
+        var problems = [];
+        cart.forEach(function (item) {
+          var live = byId[item.product_id];
+          if (!live || !live.is_active) {
+            problems.push(item.name + ' is no longer available.');
+          } else if (live.stock < item.quantity) {
+            problems.push('Only ' + live.stock + ' of ' + item.name + ' remaining — please adjust quantity.');
+          }
+        });
+
+        if (problems.length > 0) {
+          var fb = document.getElementById('discountFeedback');
+          fb.textContent = problems.join(' ');
+          fb.className   = 'discount-feedback error';
+          fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          return;
+        }
+
+        window.location.href = 'checkout.html';
+      })
+      .catch(function () {
+        btn.textContent = originalText;
+        btn.style.pointerEvents = '';
+        window.location.href = 'checkout.html';
+      });
+  });
+
+  // ── Utilities ─────────────────────────────────────────────────
+  function escHtml(str) {
+    var d = document.createElement('div');
+    d.appendChild(document.createTextNode(String(str)));
+    return d.innerHTML;
+  }
+
+  // ── Init ──────────────────────────────────────────────────────
+  document.addEventListener('DOMContentLoaded', function () {
+    // Restore any previously applied discount
+    var saved = sessionStorage.getItem('vyraine_discount');
+    if (saved) {
+      try { appliedDiscount = JSON.parse(saved); } catch (e) { appliedDiscount = null; }
+    }
+    renderCart();
+  });
+
+})();
+</script>
+
+</body>
+</html>

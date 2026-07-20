@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Vyraine</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@200;300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/vyraine.css">
+</head>
+
+<body>
+
+<div class="admin-login-page">
+  <div class="admin-login-box">
+
+    <p class="admin-login-box__title">VYRAINE</p>
+    <p class="admin-login-box__sub">Admin access only</p>
+
+    <div class="form-field">
+      <label class="form-label" for="loginEmail">Email</label>
+      <input class="form-input" id="loginEmail" type="email" autocomplete="email" required>
+    </div>
+
+    <div class="form-field">
+      <label class="form-label" for="loginPassword">Password</label>
+      <input class="form-input" id="loginPassword" type="password" autocomplete="current-password" required>
+    </div>
+
+    <p class="login-error" id="loginError" role="alert"></p>
+
+    <button class="btn btn--solid" id="loginBtn" type="button" style="margin-top: 8px;">
+      Sign In →
+    </button>
+
+  </div>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="/js/supabase-config.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // Redirect to admin if already authenticated
+  document.addEventListener('DOMContentLoaded', function () {
+    var params = new URLSearchParams(window.location.search);
+    if (params.get('reason') === 'idle') {
+      showError('You were signed out after a period of inactivity. Please sign in again.');
+    }
+
+    vyraineDB.auth.getSession().then(function (result) {
+      var session = result.data && result.data.session;
+      if (!session) return;
+
+      // Check admin_users table
+      vyraineDB
+        .from('admin_users')
+        .select('id')
+        .eq('email', session.user.email)
+        .maybeSingle()
+        .then(function (res) {
+          if (res.data) window.location.href = 'admin.html';
+        });
+    });
+  });
+
+  function showError(msg) {
+    var el = document.getElementById('loginError');
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+
+  document.getElementById('loginBtn').addEventListener('click', function () {
+    var email    = document.getElementById('loginEmail').value.trim();
+    var password = document.getElementById('loginPassword').value;
+    var btn      = document.getElementById('loginBtn');
+
+    if (!email || !password) {
+      showError('Please enter your email and password.');
+      return;
+    }
+
+    btn.textContent = 'Signing in…';
+    btn.disabled    = true;
+
+    vyraineDB.auth.signInWithPassword({ email: email, password: password })
+      .then(function (result) {
+        if (result.error) {
+          btn.textContent = 'Sign In →';
+          btn.disabled    = false;
+          showError('Invalid email or password.');
+          return;
+        }
+
+        var user = result.data && result.data.user;
+        if (!user) {
+          btn.textContent = 'Sign In →';
+          btn.disabled    = false;
+          showError('Authentication failed.');
+          return;
+        }
+
+        // Verify admin status
+        vyraineDB
+          .from('admin_users')
+          .select('id')
+          .eq('email', user.email)
+          .maybeSingle()
+          .then(function (res) {
+            if (!res.data) {
+              vyraineDB.auth.signOut();
+              btn.textContent = 'Sign In →';
+              btn.disabled    = false;
+              showError('This account does not have admin access.');
+              return;
+            }
+            window.location.href = 'admin.html';
+          });
+      });
+  });
+
+  // Sign in on Enter key
+  document.getElementById('loginEmail').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') document.getElementById('loginPassword').focus();
+  });
+  document.getElementById('loginPassword').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') document.getElementById('loginBtn').click();
+  });
+
+})();
+</script>
+
+</body>
+</html>

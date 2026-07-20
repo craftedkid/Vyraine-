@@ -1,0 +1,23 @@
+# Vyraine — Netlify SPA routing
+# All routes resolve to their corresponding HTML file
+
+/                             /index.html                     200
+/the-house                    /about.html                     200
+/the-ritual                   /ritual.html                    200
+/cart                         /cart.html                      200
+/checkout                     /checkout.html                  200
+/order-success                /order-success.html             200
+/admin                        /admin.html                     200
+/admin-login                  /admin-login.html                200
+
+# Dynamic product pages — one file serves every product forever
+/products/:slug               /product.html?slug=:slug         200
+
+# Backward-compat: old hardcoded URLs redirect to the new dynamic page
+/fleur-dor                    /product.html?slug=fleur-dor     301
+/fleur-dor.html                /product.html?slug=fleur-dor     301
+/vyraine-91                    /product.html?slug=vyraine-91    301
+/vyraine-91.html                /product.html?slug=vyraine-91    301
+
+# Fallback — 404 page
+/*                            /index.html                     404
