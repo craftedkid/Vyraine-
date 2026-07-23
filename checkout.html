@@ -312,10 +312,11 @@
           .single();
       })
       .then(function (orderResult) {
-        if (orderResult.error) {
-          console.log(orderResult.error);
-            throw new Error(orderResult.error.message);
-        }
+        console.log("ORDER RESULT:", orderResult);
+      if (orderResult.error) {
+        console.log("ERROR DETAILS:", JSON.stringify(orderResult.error, null, 2));
+        throw new Error(orderResult.error.message);
+      }
         var orderId = orderResult.data.id;
         // ── Step 3: save each cart line item ────────────────────
         var items = cart.map(function (item) {
